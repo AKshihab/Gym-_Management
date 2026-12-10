@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+/*
+  Natural Fitness Gym design tokens.
+  Pinned by the brief: ink #0B0B0B, coal #171717, red #E50914, white and light-gray text.
+  Everything else extends those for borders, muted text and dashboard states.
+*/
+@theme {
+  --color-ink: #0b0b0b;
+  --color-coal: #171717;
+  --color-iron: #262626;
+  --color-steel: #3a3a3a;
+  --color-chalk: #ffffff;
+  --color-ash: #d4d4d4;
+  --color-smoke: #8c8c8c;
+  --color-red: #e50914;
+  --color-red-bright: #ff1f2b;
+  --color-red-deep: #b0060f;
+  --color-paid: #3fb950;
+  --color-partial: #e3a008;
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-xs: 2px;
+  --radius-panel: 6px;
+
+  --text-display: clamp(4rem, 11vw, 10.5rem);
+  --text-display--line-height: 0.86;
+
+  --ease-out-strong: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Condensed, heavy Archivo: the athletic voice of the brand. Headlines only. */
+@utility display {
+  font-stretch: 62%;
+  font-variation-settings: "wdth" 62;
+  font-weight: 860;
+  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: -0.005em;
+}
+
+@utility heading {
+  font-stretch: 75%;
+  font-variation-settings: "wdth" 75;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.005em;
+}
+
+@utility measure {
+  max-width: 64ch;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-ink);
+    color: var(--color-ash);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    color: var(--color-chalk);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-red);
+    color: var(--color-chalk);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-red);
+    outline-offset: 2px;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    opacity: 0.4;
+  }
+}
+
+/* Hero headline: each line rises out of its own mask once, on first paint. */
+@keyframes rise {
+  from { transform: translateY(105%); }
+  to { transform: translateY(0); }
+}
+
+.rise-line {
+  display: block;
+  overflow: hidden;
+}
+
+.rise-line > span {
+  display: block;
+  animation: rise 900ms var(--ease-out-strong) both;
+}
+
+.rise-line:nth-child(2) > span {
+  animation-delay: 120ms;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.fade-in-late {
+  animation: fade-in 700ms ease-out 450ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

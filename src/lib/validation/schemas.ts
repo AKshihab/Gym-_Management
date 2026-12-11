@@ -240,3 +240,79 @@ export const contactSchema = z
   });
 
 export const optionalDateSchema = optionalDate;
+
+/* ---------- website settings, profile ---------- */
+
+const requiredText = (max: number, message: string) => z.string({ error: message }).trim().min(1, { error: message }).max(max, { error: `Keep this under ${max} characters.` });
+const longText = (max: number) => z.preprocess((v) => (v == null ? "" : v), z.string().trim().max(max, { error: `Keep this under ${max} characters.` }));
+const httpsUrl = z.preprocess(
+  emptyToNull,
+  z
+    .string()
+    .trim()
+    .max(300)
+    .refine((v) => /^https:\/\/[^\s/$.?#].[^\s]*$/i.test(v), { error: "Use a full web address that starts with https://" })
+    .nullable()
+    .default(null),
+);
+
+export const generalSettingsSchema = z.object({
+  hero_subtext: longText(300),
+  about_body: longText(3000),
+  mission: longText(600),
+  vision: longText(600),
+  philosophy: longText(600),
+});
+
+export const contactSettingsSchema = z.object({
+  phone: requiredText(40, "Enter the gym's phone number."),
+  email: z.preprocess((v) => (typeof v === "string" ? v.trim() : ""), z.union([z.literal(""), z.email({ error: "Enter a valid email address." })])),
+  address: requiredText(300, "Enter the gym's address."),
+  map_query: longText(200),
+  opening_hours: longText(300),
+  facebook_url: httpsUrl,
+  instagram_url: httpsUrl,
+  youtube_url: httpsUrl,
+  whatsapp_number: optionalPhone,
+});
+
+export const joiningFeeSchema = z.object({ joining_fee: money("joining fee") });
+
+export const testimonialSchema = z.object({
+  author_name: requiredText(80, "Enter who said it."),
+  author_detail: optionalText(80),
+  quote: z.string().trim().min(5, { error: "Write at least a short sentence." }).max(500, { error: "Keep it under 500 characters." }),
+  is_published: checkbox,
+  sort_order: z.coerce.number().int().min(0).max(999).default(0),
+});
+
+export const GALLERY_CATEGORIES = ["interior", "training", "equipment", "trainers", "members"] as const;
+export const GALLERY_CATEGORY_LABEL: Record<(typeof GALLERY_CATEGORIES)[number], string> = {
+  interior: "Interior",
+  training: "Training",
+  equipment: "Equipment",
+  trainers: "Trainers",
+  members: "Members",
+};
+
+export const galleryImageSchema = z.object({
+  caption: optionalText(120),
+  category: z.enum(GALLERY_CATEGORIES, { error: "Choose a category." }),
+  is_published: checkbox,
+  sort_order: z.coerce.number().int().min(0).max(999).default(0),
+});
+
+export const profileSchema = z.object({
+  full_name: requiredText(120, "Enter your name."),
+  phone: optionalPhone,
+});
+
+export const passwordChangeSchema = z
+  .object({
+    current_password: z.string().min(1, { error: "Enter your current password." }),
+    new_password: z.string().min(8, { error: "Use at least 8 characters." }).max(72, { error: "Keep it under 72 characters." }),
+    confirm_password: z.string(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.new_password !== v.confirm_password) ctx.addIssue({ code: "custom", path: ["confirm_password"], message: "The new passwords don't match." });
+  });

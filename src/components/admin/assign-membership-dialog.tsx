@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { INITIAL_RESULT, type ActionResult } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -26,12 +26,12 @@ export function AssignMembershipDialog({
   const [open, setOpen] = useState(false);
   const [planId, setPlanId] = useState(active[0]?.id ?? "");
   const [price, setPrice] = useState(String(active[0]?.price ?? ""));
-  const [state, formAction, pending] = useActionState(action, INITIAL_RESULT);
+  const [state, formAction, pending] = useActionState(async (prev: ActionResult, form: FormData) => {
+    const result = await action(prev, form);
+    if (result.ok) setOpen(false);
+    return result;
+  }, INITIAL_RESULT);
   const err = (k: string) => (!state.ok ? state.fieldErrors?.[k] : undefined);
-
-  useEffect(() => {
-    if (state.ok && state.message) setOpen(false);
-  }, [state]);
 
   return (
     <>

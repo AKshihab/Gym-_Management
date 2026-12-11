@@ -3,9 +3,12 @@ import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
 import { Pencil } from "lucide-react";
 import { AdminPage } from "@/components/admin/admin-page";
+import { AddChargeDialog } from "@/components/admin/add-charge-dialog";
 import { AssignMembershipDialog } from "@/components/admin/assign-membership-dialog";
+import { ChargesTable } from "@/components/admin/charges-table";
+import { RecordPaymentDialog } from "@/components/admin/record-payment-dialog";
 import { ConfirmButton } from "@/components/admin/confirm-button";
-import { AccountStatusBadge, ChargeBadge, MemberAvatar, MembershipBadge } from "@/components/admin/member-badges";
+import { AccountStatusBadge, MemberAvatar, MembershipBadge } from "@/components/admin/member-badges";
 import { MemberLoginDialog } from "@/components/admin/member-login-dialog";
 import { MemberPhotoUpload } from "@/components/admin/member-photo-upload";
 import { buttonVariants } from "@/components/ui/button";
@@ -14,9 +17,10 @@ import { EmptyState, Notice, PanelSkeleton, Skeleton } from "@/components/ui/sta
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { requireRole } from "@/lib/auth/session";
 import { getMember, getMemberFormOptions } from "@/lib/data/admin/members";
+import { getMemberBilling, openCharges } from "@/lib/data/admin/payments";
 import { memberPhotoUrl } from "@/lib/data/member-photo";
 import { daysLeft, nextStartDate, todayInDhaka } from "@/lib/domain/membership";
-import { formatBDT, formatDate, formatMonth, formatTime } from "@/lib/format";
+import { formatBDT, formatDate, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   archiveMember,
@@ -27,6 +31,7 @@ import {
   restoreMember,
   uploadMemberPhoto,
 } from "../actions";
+import { addCharge } from "../../payments/actions";
 
 const TABS = [
   { key: "overview", label: "Overview", adminOnly: false },
@@ -254,41 +259,22 @@ async function OverviewTab({ id, photo }: { id: string; photo: string | null }) 
 async function BillingTab({ id }: { id: string }) {
   const { detail } = await load(id);
   const today = todayInDhaka();
-  const plans = (await getMemberFormOptions()).plans;
+  const [plans, billing, open] = await Promise.all([getMemberFormOptions().then((o) => o.plans), getMemberBilling(id), openCharges(id)]);
+  const m = detail.member;
   return (
     <div className="flex flex-col gap-6">
       <Panel>
-        <PanelHeader title="Charges" description="What the member owes, month by month. Payments are recorded against a charge." />
-        {detail.charges.length === 0 ? (
-          <EmptyState title="No charges yet." body="Assigning a membership adds its charge here." />
-        ) : (
-          <Table>
-            <THead>
-              <Tr>
-                <Th>Month</Th>
-                <Th>For</Th>
-                <Th className="text-right">Amount</Th>
-                <Th className="text-right">Paid</Th>
-                <Th className="text-right">Balance</Th>
-                <Th>Status</Th>
-              </Tr>
-            </THead>
-            <TBody>
-              {detail.charges.map((c) => (
-                <Tr key={c.id}>
-                  <Td className="whitespace-nowrap">{formatMonth(c.period_month)}</Td>
-                  <Td className="text-ash">{c.description}</Td>
-                  <Td className="text-right">{formatBDT(c.amount)}</Td>
-                  <Td className="text-right text-ash">{formatBDT(c.paid)}</Td>
-                  <Td className={cn("text-right", Number(c.balance) > 0 ? "font-semibold text-red-bright" : "text-smoke")}>{formatBDT(c.balance)}</Td>
-                  <Td>
-                    <ChargeBadge status={c.status} />
-                  </Td>
-                </Tr>
-              ))}
-            </TBody>
-          </Table>
-        )}
+        <PanelHeader
+          title="Charges and payments"
+          description={`Owes ${formatBDT(m.total_due)} in total. Each payment is listed under the charge it paid.`}
+          actions={
+            <>
+              <AddChargeDialog action={addCharge.bind(null, id)} month={today.slice(0, 7)} />
+              <RecordPaymentDialog member={{ id, member_code: m.member_code ?? "", full_name: m.full_name ?? "" }} charges={open} today={today} size="sm" />
+            </>
+          }
+        />
+        <ChargesTable charges={billing} />
       </Panel>
 
       <Panel>

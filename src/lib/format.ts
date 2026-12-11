@@ -18,6 +18,11 @@ export function formatBDT(value: number | string | null | undefined): string {
   return `${amount < 0 ? "-" : ""}৳${body}`;
 }
 
+/** Same amount for PDFs and plain text, where the ৳ glyph may not render: "BDT 1,500". */
+export function formatBDTPlain(value: number | string | null | undefined): string {
+  return formatBDT(value).replace("৳", "BDT ");
+}
+
 /** Splits a `YYYY-MM-DD` (or ISO timestamp) into calendar parts without timezone shifts. */
 function parts(value: string): { y: number; m: number; d: number } | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatBDT, formatDate, formatMonth } from "./format";
+import { formatBDT, formatBDTPlain, formatDate, formatMonth } from "./format";
 
 describe("formatBDT", () => {
   it("formats whole taka without decimals", () => {
@@ -36,5 +36,13 @@ describe("formatDate", () => {
 
   it("returns a dash for empty values", () => {
     expect(formatDate(null)).toBe("—");
+  });
+});
+
+
+describe("formatBDTPlain", () => {
+  it("writes taka with a BDT prefix for PDFs, where the ৳ glyph is missing", () => {
+    expect(formatBDTPlain(1500)).toBe("BDT 1,500");
+    expect(formatBDTPlain(1500.5)).toBe("BDT 1,500.50");
   });
 });

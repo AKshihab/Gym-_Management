@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { Pencil, Plus } from "lucide-react";
 import { INITIAL_RESULT, type ActionResult } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
@@ -26,12 +26,12 @@ const EMPTY: PlanValues = { name: "", duration_months: 1, price: 0, price_confir
 export function PlanForm({ action, values, mode }: { action: (prev: ActionResult, form: FormData) => Promise<ActionResult>; values?: PlanValues; mode: "create" | "edit" }) {
   const v = values ?? EMPTY;
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(action, INITIAL_RESULT);
+  const [state, formAction, pending] = useActionState(async (prev: ActionResult, form: FormData) => {
+    const result = await action(prev, form);
+    if (result.ok) setOpen(false);
+    return result;
+  }, INITIAL_RESULT);
   const err = (k: string) => (!state.ok ? state.fieldErrors?.[k] : undefined);
-
-  useEffect(() => {
-    if (state.ok && state.message) setOpen(false);
-  }, [state]);
 
   return (
     <>

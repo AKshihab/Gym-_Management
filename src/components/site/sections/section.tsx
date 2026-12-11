@@ -8,8 +8,8 @@ export function Wrap({ className, children }: { className?: string; children: Re
 
 export function SectionTitle({ id, children, className }: { id?: string; children: ReactNode; className?: string }) {
   return (
-    <h2 id={id} className={cn("heading text-4xl sm:text-5xl", className)}>
-      {children}
+    <h2 id={id} className={cn("reveal-rise heading text-4xl sm:text-5xl", className)}>
+      <span>{children}</span>
     </h2>
   );
 }

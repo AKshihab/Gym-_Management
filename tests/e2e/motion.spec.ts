@@ -31,3 +31,52 @@ test("reduced motion makes the hero zoom instant", async ({ page }) => {
   await page.goto("/");
   expect(parseFloat((await anim(page, HERO_IMG)).duration)).toBeLessThan(0.001);
 });
+
+const SETTLED = ["none", "matrix(1, 0, 0, 1, 0, 0)"];
+const isSettled = async (page: Page, selector: string) => SETTLED.includes((await anim(page, selector)).transform);
+const PAGES = ["/", "/about", "/facilities", "/membership", "/trainers", "/programs", "/gallery", "/contact"];
+
+test("section titles and photos follow the scroll", async ({ page }) => {
+  await page.goto("/");
+  const title = await anim(page, "#about-title > span");
+  expect(title.name).toBe("rise");
+  expect(title.timeline).toContain("view");
+  expect((await anim(page, ".reveal-wipe")).name).toBe("wipe");
+});
+
+test("a title in view has fully risen and its mask clips nothing", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#why-title").evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect.poll(() => isSettled(page, "#why-title > span")).toBe(true);
+  const [h2, span] = await Promise.all([page.locator("#why-title").boundingBox(), page.locator("#why-title > span").boundingBox()]);
+  expect(span!.y).toBeGreaterThanOrEqual(h2!.y - 1);
+  expect(span!.y + span!.height).toBeLessThanOrEqual(h2!.y + h2!.height + 1);
+});
+
+test("opening a page scrolled to the bottom leaves everything above settled", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect.poll(() => isSettled(page, "#about-title > span")).toBe(true);
+});
+
+test("reduced motion switches the reveals off", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  expect((await anim(page, "#about-title > span")).name).toBe("none");
+  expect((await anim(page, ".reveal-wipe")).name).toBe("none");
+});
+
+test("print shows every title and photo in full", async ({ page }) => {
+  await page.goto("/");
+  await page.emulateMedia({ media: "print" });
+  expect((await anim(page, "#about-title > span")).name).toBe("none");
+  expect((await anim(page, ".reveal-wipe")).name).toBe("none");
+});
+
+test("no public page scrolls sideways at phone width @mobile", async ({ page }) => {
+  for (const path of PAGES) {
+    await page.goto(path);
+    const [scroll, client] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    expect(scroll, path).toBeLessThanOrEqual(client);
+  }
+});

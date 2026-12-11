@@ -19,7 +19,7 @@ export function WhyUs() {
             ))}
           </dl>
         </div>
-        <div className="relative min-h-[420px] overflow-hidden bg-ink">
+        <div className="reveal-wipe relative min-h-[420px] overflow-hidden bg-ink">
           <SmartImage src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
         </div>
       </Wrap>

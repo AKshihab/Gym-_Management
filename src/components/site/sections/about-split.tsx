@@ -8,7 +8,7 @@ export function AboutSplit({ body, philosophy }: { body: string; philosophy: str
   return (
     <section aria-labelledby="about-title" className="py-20 sm:py-28">
       <Wrap className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-        <div className="relative aspect-[4/3] overflow-hidden bg-coal">
+        <div className="reveal-wipe relative aspect-[4/3] overflow-hidden bg-coal">
           <SmartImage src={room.src} alt={room.alt} fill sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover" />
         </div>
         <div className="max-w-xl">

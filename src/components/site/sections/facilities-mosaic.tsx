@@ -33,7 +33,7 @@ export function FacilitiesMosaic({ withLink = true }: { withLink?: boolean }) {
           {FACILITIES.map((f, i) => {
             const photo = images.facilities[f.key];
             return (
-              <li key={f.key} className={cn("group relative overflow-hidden bg-coal", SHAPES[i])}>
+              <li key={f.key} className={cn("reveal-wipe group relative overflow-hidden bg-coal", SHAPES[i])}>
                 <SmartImage src={photo.src} alt={photo.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-transparent" aria-hidden />
                 <div className="absolute inset-x-0 bottom-0 p-5">

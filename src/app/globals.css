@@ -132,6 +132,44 @@
   animation: settle 2400ms var(--ease-out-strong) both;
 }
 
+/*
+  Scroll reveals: section titles rise out of their own mask and editorial photos wipe open,
+  tied to scroll position. The mask below is static; only the gated block moves anything,
+  so browsers without scroll-driven animations, reduced motion and print get the finished page.
+*/
+.reveal-rise {
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.reveal-rise > span {
+  display: block;
+}
+
+@keyframes wipe {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal-rise > span {
+      animation: rise linear both;
+      animation-timing-function: var(--ease-out-strong);
+      animation-timeline: view();
+      animation-range: entry 10% entry 70%;
+    }
+
+    .reveal-wipe {
+      animation: wipe linear both;
+      animation-timing-function: var(--ease-out-strong);
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -148,7 +186,9 @@
   .no-print {
     display: none !important;
   }
-  .hero-settle {
+  .hero-settle,
+  .reveal-rise > span,
+  .reveal-wipe {
     animation: none !important;
   }
 }

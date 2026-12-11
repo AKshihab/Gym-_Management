@@ -8,6 +8,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { Notice } from "@/components/ui/states";
 import { formatBDT } from "@/lib/format";
+import { keepValues } from "@/components/ui/keep-values";
 
 export type MemberFormValues = {
   full_name: string;
@@ -48,7 +49,7 @@ export function MemberForm({
   const a11y = (k: string) => ({ "aria-invalid": err(k) ? true : undefined, "aria-describedby": err(k) ? `${k}-error` : undefined });
 
   return (
-    <form action={formAction} className="flex flex-col gap-6" noValidate>
+    <form action={formAction} {...keepValues(formAction)} className="flex flex-col gap-6" noValidate>
       {!state.ok ? <Notice tone="error">{state.error}</Notice> : null}
 
       <Panel>

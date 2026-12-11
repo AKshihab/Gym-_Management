@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Notice } from "@/components/ui/states";
+import { keepValues } from "@/components/ui/keep-values";
 
 export type PlanValues = {
   name: string;
@@ -47,7 +48,7 @@ export function PlanForm({ action, values, mode }: { action: (prev: ActionResult
         </Button>
       )}
       <Dialog open={open} onClose={() => setOpen(false)} title={mode === "create" ? "Add a plan" : `Edit ${v.name}`}>
-        <form action={formAction} className="grid gap-4" noValidate>
+        <form action={formAction} {...keepValues(formAction)} className="grid gap-4" noValidate>
           {!state.ok ? <Notice tone="error">{state.error}</Notice> : null}
           <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
             <Field label="Name" htmlFor="pf-name" error={err("name")} required>

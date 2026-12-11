@@ -39,3 +39,14 @@ export function MemberAvatar({ name, url, size = 36 }: { name: string; url?: str
     </span>
   );
 }
+
+const TRAINER_STATUS: Record<string, { label: string; tone: Tone }> = {
+  active: { label: "Active", tone: "paid" },
+  on_leave: { label: "On leave", tone: "partial" },
+  inactive: { label: "Inactive", tone: "muted" },
+};
+
+export function TrainerStatusBadge({ status }: { status: string }) {
+  const s = TRAINER_STATUS[status] ?? { label: status, tone: "muted" as Tone };
+  return <Badge tone={s.tone}>{s.label}</Badge>;
+}

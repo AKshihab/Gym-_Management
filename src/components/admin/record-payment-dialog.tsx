@@ -11,6 +11,7 @@ import type { ActionResult } from "@/lib/actions";
 import type { OpenCharge } from "@/lib/data/admin/payments";
 import { formatBDT, formatMonth } from "@/lib/format";
 import { PAYMENT_METHOD_LABEL, PAYMENT_METHODS } from "@/lib/validation/schemas";
+import { keepValues } from "@/components/ui/keep-values";
 
 type Member = { id: string; member_code: string; full_name: string };
 const START: ActionResult<RecordedPayment> = { ok: true };
@@ -128,7 +129,7 @@ export function RecordPaymentDialog({
             ) : null}
           </div>
         ) : (
-          <form key={formKey} action={formAction} className="grid gap-4" noValidate>
+          <form key={formKey} action={formAction} {...keepValues(formAction)} className="grid gap-4" noValidate>
             {!state.ok ? <Notice tone="error">{state.error}</Notice> : null}
             <Field label="Paying for" htmlFor="rp-charge" error={err("charge_id")} required>
               <Select

@@ -12,6 +12,7 @@ import { AccountStatusBadge, MemberAvatar, MembershipBadge } from "@/components/
 import { MemberLoginDialog } from "@/components/admin/member-login-dialog";
 import { MemberPhotoUpload } from "@/components/admin/member-photo-upload";
 import { MemberQr } from "@/components/admin/member-qr";
+import { AssignWorkoutDialog } from "@/components/admin/assign-workout-dialog";
 import { buttonVariants } from "@/components/ui/button";
 import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { EmptyState, Notice, PanelSkeleton, Skeleton } from "@/components/ui/states";
@@ -20,6 +21,8 @@ import { requireRole } from "@/lib/auth/session";
 import { getMember, getMemberFormOptions } from "@/lib/data/admin/members";
 import { getMemberBilling, openCharges } from "@/lib/data/admin/payments";
 import { memberPhotoUrl } from "@/lib/data/member-photo";
+import { getPlan, listPlans, trainerOptions } from "@/lib/data/admin/workouts";
+import { groupByDay } from "@/lib/domain/workouts";
 import { daysLeft, nextStartDate, todayInDhaka } from "@/lib/domain/membership";
 import { formatBDT, formatDate, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -353,11 +356,42 @@ async function AttendanceTab({ id }: { id: string }) {
 async function WorkoutTab({ id }: { id: string }) {
   const { detail } = await load(id);
   const w = detail.workout;
+  if (!w) {
+    const [plans, trainers] = await Promise.all([listPlans(), trainerOptions()]);
+    return (
+      <Panel>
+        <PanelHeader title="Current workout" />
+        <EmptyState
+          title="No workout assigned."
+          body="Give this member a weekly plan to follow."
+          action={
+            <AssignWorkoutDialog
+            memberId={id}
+            today={todayInDhaka()}
+            members={[{ id, label: `${detail.member.full_name} (${detail.member.member_code})` }]}
+            plans={plans.map((p) => ({ id: p.id, label: p.name }))}
+            trainers={trainers.map((t) => ({ id: t.id, label: t.full_name }))}
+          />
+          }
+        />
+      </Panel>
+    );
+  }
+  const plan = await getPlan(w.plan_id);
+  const days = plan ? groupByDay(plan.items).filter((d) => d.items.length > 0) : [];
   return (
     <Panel>
-      <PanelHeader title="Current workout" />
-      {w ? (
-        <PanelBody>
+      <PanelHeader
+        title="Current workout"
+        actions={
+          <>
+            <Link href={`/admin/workouts/progress?member=${id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>Progress</Link>
+            <Link href={`/admin/workouts/plans/${w.plan_id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>Open plan</Link>
+          </>
+        }
+      />
+      <PanelBody className="flex flex-col gap-5">
+        <div>
           <p className="text-lg font-semibold text-chalk">{w.plan_name}</p>
           <p className="text-ash">
             From {formatDate(w.start_date)}
@@ -365,10 +399,25 @@ async function WorkoutTab({ id }: { id: string }) {
             {w.trainer_name ? `, with ${w.trainer_name}` : ""}
           </p>
           {w.notes ? <p className="mt-2 text-smoke">{w.notes}</p> : null}
-        </PanelBody>
-      ) : (
-        <EmptyState title="No workout assigned." body="Assign a plan from Workout Management." />
-      )}
+        </div>
+        {days.length === 0 ? <p className="text-smoke">This plan has no exercises yet.</p> : (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {days.map((d) => (
+              <div key={d.day} className="rounded-panel border border-iron p-4">
+                <p className="font-semibold text-chalk">{d.label}</p>
+                <ul className="mt-2 flex flex-col gap-1.5 text-sm">
+                  {d.items.map((it) => (
+                    <li key={it.id} className="flex justify-between gap-3">
+                      <span className="text-ash">{it.exercise.name}</span>
+                      <span className="whitespace-nowrap text-smoke">{it.sets} × {it.reps}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+      </PanelBody>
     </Panel>
   );
 }

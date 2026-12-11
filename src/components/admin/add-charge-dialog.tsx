@@ -6,6 +6,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Field, Input } from "@/components/ui/form";
 import { Notice } from "@/components/ui/states";
 import { INITIAL_RESULT, type ActionResult } from "@/lib/actions";
+import { keepValues } from "@/components/ui/keep-values";
 
 /** One-off charges such as a locker or a replaced card. Membership charges come from assigning a plan. */
 export function AddChargeDialog({ action, month }: { action: (prev: ActionResult, form: FormData) => Promise<ActionResult>; month: string }) {
@@ -23,7 +24,7 @@ export function AddChargeDialog({ action, month }: { action: (prev: ActionResult
         Add charge
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Add a charge" description="For something other than a membership, like a locker or a lost card.">
-        <form action={formAction} className="grid gap-4" noValidate>
+        <form action={formAction} {...keepValues(formAction)} className="grid gap-4" noValidate>
           {!state.ok ? <Notice tone="error">{state.error}</Notice> : null}
           <Field label="What it's for" htmlFor="ac-desc" error={err("description")} required>
             <Input id="ac-desc" name="description" required maxLength={200} />

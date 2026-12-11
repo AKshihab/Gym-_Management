@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/form";
 import { Notice } from "@/components/ui/states";
 import { INITIAL_RESULT } from "@/lib/actions";
+import { keepValues } from "@/components/ui/keep-values";
 
 export function ContactForm({ defaultMessage = "" }: { defaultMessage?: string }) {
   const [state, action, pending] = useActionState(sendContactMessage, INITIAL_RESULT);
@@ -22,7 +23,7 @@ export function ContactForm({ defaultMessage = "" }: { defaultMessage?: string }
   }
 
   return (
-    <form action={action} className="flex flex-col gap-5" noValidate>
+    <form action={action} {...keepValues(action)} className="flex flex-col gap-5" noValidate>
       {!state.ok && !errors ? <Notice tone="error">{state.error}</Notice> : null}
       {/* Honeypot: hidden from people, filled in by bots. */}
       <div aria-hidden className="absolute -left-[9999px] size-px overflow-hidden">

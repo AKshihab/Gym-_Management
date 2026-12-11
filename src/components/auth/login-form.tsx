@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { Notice } from "@/components/ui/states";
 import { INITIAL_RESULT } from "@/lib/actions";
+import { keepValues } from "@/components/ui/keep-values";
 
 export function LoginForm({
   audience,
@@ -19,7 +20,7 @@ export function LoginForm({
   const errors = state.ok ? undefined : state.fieldErrors;
 
   return (
-    <form action={action} className="flex flex-col gap-5" noValidate>
+    <form action={action} {...keepValues(action)} className="flex flex-col gap-5" noValidate>
       <input type="hidden" name="audience" value={audience} />
       <input type="hidden" name="next" value={typeof next === "string" ? next : ""} />
       {!state.ok && !errors ? <Notice tone="error">{state.error}</Notice> : null}

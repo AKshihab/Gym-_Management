@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input } from "@/components/ui/form";
 import { Notice } from "@/components/ui/states";
+import { keepValues } from "@/components/ui/keep-values";
 
 /** Creates a portal login for a member, or resets the password of the one they have. */
 export function MemberLoginDialog({
@@ -13,11 +14,14 @@ export function MemberLoginDialog({
   action,
   defaultEmail,
   memberName,
+  description,
 }: {
   mode: "create" | "reset";
   action: (prev: ActionResult, form: FormData) => Promise<ActionResult>;
   defaultEmail?: string | null;
   memberName: string;
+  /** Overrides the default text, which talks about the member portal. */
+  description?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(async (prev: ActionResult, form: FormData) => {
@@ -31,7 +35,7 @@ export function MemberLoginDialog({
   return (
     <>
       <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-        {create ? "Create portal login" : "Reset password"}
+        {create ? "Create login" : "Reset password"}
       </Button>
       {state.ok && state.message ? (
         <p role="status" className="text-sm text-paid">
@@ -41,10 +45,10 @@ export function MemberLoginDialog({
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
-        title={create ? `Portal login for ${memberName}` : `New password for ${memberName}`}
-        description={create ? "They sign in at the member portal with this email and password." : "Their old password stops working straight away."}
+        title={create ? `Login for ${memberName}` : `New password for ${memberName}`}
+        description={description ?? (create ? "They sign in at the member portal with this email and password." : "Their old password stops working straight away.")}
       >
-        <form action={formAction} className="grid gap-4" noValidate>
+        <form action={formAction} {...keepValues(formAction)} className="grid gap-4" noValidate>
           {!state.ok ? <Notice tone="error">{state.error}</Notice> : null}
           {create ? (
             <Field label="Email" htmlFor="ml-email" error={err("email")} required>

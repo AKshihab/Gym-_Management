@@ -8,6 +8,7 @@ import { Field, Textarea } from "@/components/ui/form";
 import { Notice } from "@/components/ui/states";
 import { INITIAL_RESULT, type ActionResult } from "@/lib/actions";
 import { formatBDT } from "@/lib/format";
+import { keepValues } from "@/components/ui/keep-values";
 
 /** Voiding keeps the payment on record with its reason and puts the amount back on the charge. */
 export function VoidPaymentDialog({ paymentId, transactionCode, amount }: { paymentId: string; transactionCode: string; amount: number }) {
@@ -30,7 +31,7 @@ export function VoidPaymentDialog({ paymentId, transactionCode, amount }: { paym
         title={`Void ${transactionCode}?`}
         description={`${formatBDT(amount)} goes back to being owed. The payment stays in the records, marked voided, with your reason.`}
       >
-        <form action={formAction} className="grid gap-4" noValidate>
+        <form action={formAction} {...keepValues(formAction)} className="grid gap-4" noValidate>
           {!state.ok ? <Notice tone="error">{state.error}</Notice> : null}
           <input type="hidden" name="payment_id" value={paymentId} />
           <Field label="Reason" htmlFor={`void-${paymentId}`} error={err("reason")} hint="For example: entered twice, wrong member." required>

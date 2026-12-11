@@ -7,6 +7,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select } from "@/components/ui/form";
 import { Notice } from "@/components/ui/states";
 import { formatBDT } from "@/lib/format";
+import { keepValues } from "@/components/ui/keep-values";
 
 type Plan = { id: string; name: string; duration_months: number; price: number; is_active: boolean };
 
@@ -44,7 +45,7 @@ export function AssignMembershipDialog({
         </p>
       ) : null}
       <Dialog open={open} onClose={() => setOpen(false)} title={label} description="Adds the plan's months and a charge for its price. Payments are recorded separately.">
-        <form action={formAction} className="grid gap-4" noValidate>
+        <form action={formAction} {...keepValues(formAction)} className="grid gap-4" noValidate>
           {!state.ok ? <Notice tone="error">{state.error}</Notice> : null}
           <Field label="Plan" htmlFor="am-plan" error={err("plan_id")} required>
             <Select

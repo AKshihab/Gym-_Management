@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Notice } from "@/components/ui/states";
 import { keepValues } from "@/components/ui/keep-values";
+import { usePhotoPicker } from "@/components/ui/use-photo-picker";
 
 type Values = { name: string; goal: string | null; level: string; description: string | null; is_public: boolean; summary: string | null; image_url: string | null };
 
@@ -14,6 +15,7 @@ export function WorkoutPlanForm({ action, values, submitLabel }: { action: (p: A
   const v = values ?? { name: "", goal: null, level: "beginner", description: null, is_public: false, summary: null, image_url: null };
   const [state, formAction, pending] = useActionState(action, INITIAL_RESULT);
   const err = (k: string) => (!state.ok ? state.fieldErrors?.[k] : undefined);
+  const picker = usePhotoPicker();
   return (
     <form action={formAction} {...keepValues(formAction)} className="grid gap-4 sm:grid-cols-2" noValidate>
       {!state.ok ? <div className="sm:col-span-2"><Notice tone="error">{state.error}</Notice></div> : null}
@@ -34,8 +36,8 @@ export function WorkoutPlanForm({ action, values, submitLabel }: { action: (p: A
           Show on the website&apos;s Programs page
         </label>
         <Field label="One-line summary" htmlFor="wp-summary" error={err("summary")} className="sm:col-span-2"><Input id="wp-summary" name="summary" maxLength={300} defaultValue={v.summary ?? ""} /></Field>
-        <Field label={v.image_url ? "Replace picture" : "Picture"} htmlFor="wp-img" error={err("image")} hint="JPG, PNG or WebP, up to 5 MB." className="sm:col-span-2">
-          <Input id="wp-img" name="image" type="file" accept="image/jpeg,image/png,image/webp" className="py-1.5 file:mr-3 file:border-0 file:bg-iron file:px-3 file:py-1 file:text-chalk" />
+        <Field label={v.image_url ? "Replace picture" : "Picture"} htmlFor="wp-img" error={picker.error ?? err("image")} hint="JPG, PNG or WebP, up to 5 MB." className="sm:col-span-2">
+          <Input id="wp-img" name="image" type="file" onChange={picker.onChange} accept="image/jpeg,image/png,image/webp" className="py-1.5 file:mr-3 file:border-0 file:bg-iron file:px-3 file:py-1 file:text-chalk" />
         </Field>
       </fieldset>
       <div className="flex items-center justify-end gap-3 sm:col-span-2">

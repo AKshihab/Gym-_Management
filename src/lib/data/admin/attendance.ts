@@ -2,6 +2,7 @@ import "server-only";
 import { looksLikeMemberCode } from "@/lib/domain/member-code";
 import { addMonths, daysBetween, type MembershipState } from "@/lib/domain/membership";
 import { createClient } from "@/lib/supabase/server";
+import { fetchAll } from "./finance";
 import type { parseListParams } from "./list-params";
 
 export type CheckInCandidate = {
@@ -109,11 +110,11 @@ export async function attendanceStats(today: string): Promise<{ today: number; i
   const [todayRows, inside, monthRows] = await Promise.all([
     supabase.from("attendance").select("member_id").eq("visit_date", today),
     supabase.from("attendance").select("id", { count: "exact", head: true }).is("check_out_at", null).eq("visit_date", today),
-    supabase.from("attendance").select("member_id, visit_date").gte("visit_date", month).lte("visit_date", today),
+    fetchAll("visits", (a, b) => supabase.from("attendance").select("member_id, visit_date").gte("visit_date", month).lte("visit_date", today).order("id").range(a, b)),
   ]);
-  if (todayRows.error || inside.error || monthRows.error) throw new Error("Could not load attendance figures.");
+  if (todayRows.error || inside.error) throw new Error("Could not load attendance figures.");
   const perDay = new Map<string, Set<string>>();
-  for (const r of monthRows.data ?? []) {
+  for (const r of monthRows) {
     if (!perDay.has(r.visit_date)) perDay.set(r.visit_date, new Set());
     perDay.get(r.visit_date)!.add(r.member_id);
   }
@@ -165,13 +166,16 @@ export async function listAttendance(
 /** Every visit in a month (YYYY-MM-01) with member names, for the monthly report. */
 export async function monthVisits(month: string): Promise<{ rows: Array<{ member_id: string; visit_date: string }>; names: Record<string, { full_name: string; member_code: string }> }> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("attendance")
-    .select("member_id, visit_date, members!inner(full_name, member_code)")
-    .gte("visit_date", month)
-    .lt("visit_date", addMonths(month, 1));
-  if (error) throw new Error(`Could not load the month's visits: ${error.message}`);
+  const data = await fetchAll("the month's visits", (a, b) =>
+    supabase
+      .from("attendance")
+      .select("member_id, visit_date, members!inner(full_name, member_code)")
+      .gte("visit_date", month)
+      .lt("visit_date", addMonths(month, 1))
+      .order("id")
+      .range(a, b),
+  );
   const names: Record<string, { full_name: string; member_code: string }> = {};
-  for (const r of data ?? []) names[r.member_id] = r.members;
-  return { rows: (data ?? []).map((r) => ({ member_id: r.member_id, visit_date: r.visit_date })), names };
+  for (const r of data) names[r.member_id] = r.members;
+  return { rows: data.map((r) => ({ member_id: r.member_id, visit_date: r.visit_date })), names };
 }

@@ -4,11 +4,13 @@ import { useActionState, useRef } from "react";
 import { Camera } from "lucide-react";
 import { INITIAL_RESULT, type ActionResult } from "@/lib/actions";
 import { buttonVariants } from "@/components/ui/button";
+import { usePhotoPicker } from "@/components/ui/use-photo-picker";
 
 /** Picking a file uploads it straight away; the bytes are checked on the server. */
 export function MemberPhotoUpload({ action, hasPhoto }: { action: (prev: ActionResult, form: FormData) => Promise<ActionResult>; hasPhoto: boolean }) {
   const [state, formAction, pending] = useActionState(action, INITIAL_RESULT);
   const formRef = useRef<HTMLFormElement>(null);
+  const picker = usePhotoPicker(() => formRef.current?.requestSubmit());
   return (
     <form ref={formRef} action={formAction} className="flex flex-col gap-1.5">
       <label className={buttonVariants({ variant: "outline", size: "sm", className: "cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-chalk" })}>
@@ -20,12 +22,12 @@ export function MemberPhotoUpload({ action, hasPhoto }: { action: (prev: ActionR
           accept="image/jpeg,image/png,image/webp"
           className="sr-only"
           disabled={pending}
-          onChange={() => formRef.current?.requestSubmit()}
+          onChange={picker.onChange}
         />
       </label>
-      {!state.ok ? (
+      {picker.error || !state.ok ? (
         <p role="alert" className="text-sm text-red-bright">
-          {state.error}
+          {picker.error ?? (state.ok ? null : state.error)}
         </p>
       ) : state.message ? (
         <p role="status" className="text-sm text-paid">

@@ -38,6 +38,15 @@ describe("member access", () => {
     expect(fee.error?.message).toBe("You can only change your contact details.");
   });
 
+  it("a member's photo path must stay inside their own folder", async () => {
+    const { data: before } = await serviceClient().from("members").select("photo_path").eq("id", ownId).single();
+    const theirs = await member.from("members").update({ photo_path: `${otherId}/x.jpg` }).eq("id", ownId);
+    expect(theirs.error).not.toBeNull();
+    const own = await member.from("members").update({ photo_path: `${ownId}/x.jpg` }).eq("id", ownId);
+    expect(own.error).toBeNull();
+    await serviceClient().from("members").update({ photo_path: before!.photo_path }).eq("id", ownId);
+  });
+
   it("a member cannot make themselves admin", async () => {
     const { data: user } = await member.auth.getUser();
     const { error } = await member.from("profiles").update({ role: "admin" }).eq("id", user.user!.id);
@@ -63,6 +72,24 @@ describe("trainer access", () => {
     const target = await newMember();
     const { error } = await trainer.rpc("check_in", { p_member_id: target.id });
     expect(error).toBeNull();
+  });
+});
+
+describe("inactive trainer", () => {
+  it("a trainer marked inactive loses staff access until reactivated", async () => {
+    const admin = serviceClient();
+    const trainer = await signedIn(DEMO.trainer.email, DEMO.trainer.password);
+    const { data: who } = await trainer.auth.getUser();
+    const target = await newMember();
+    await admin.from("trainers").update({ status: "inactive" }).eq("user_id", who.user!.id);
+    try {
+      expect((await trainer.from("members").select("id")).data).toEqual([]);
+      const { error } = await trainer.rpc("check_in", { p_member_id: target.id });
+      expect(error).not.toBeNull();
+    } finally {
+      await admin.from("trainers").update({ status: "active" }).eq("user_id", who.user!.id);
+    }
+    expect((await trainer.from("members").select("id")).data!.length).toBeGreaterThan(0);
   });
 });
 

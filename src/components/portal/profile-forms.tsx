@@ -6,6 +6,7 @@ import { INITIAL_RESULT, type ActionResult } from "@/lib/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/form";
 import { keepValues } from "@/components/ui/keep-values";
+import { usePhotoPicker } from "@/components/ui/use-photo-picker";
 import { Notice } from "@/components/ui/states";
 
 type Action = (p: ActionResult, f: FormData) => Promise<ActionResult>;
@@ -32,14 +33,15 @@ export function ContactForm({ action, values }: { action: Action; values: { phon
 export function PhotoForm({ action, hasPhoto }: { action: Action; hasPhoto: boolean }) {
   const [state, formAction, pending] = useActionState(action, INITIAL_RESULT);
   const ref = useRef<HTMLFormElement>(null);
+  const picker = usePhotoPicker(() => ref.current?.requestSubmit());
   return (
     <form ref={ref} action={formAction} className="flex flex-col gap-1.5">
       <label className={buttonVariants({ variant: "outline", size: "sm", className: "cursor-pointer" })}>
         <Camera aria-hidden />
         {pending ? "Uploading…" : hasPhoto ? "Change photo" : "Add a photo"}
-        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={pending} onChange={() => ref.current?.requestSubmit()} />
+        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={pending} onChange={picker.onChange} />
       </label>
-      {!state.ok ? <p role="alert" className="text-sm text-red-bright">{state.error}</p> : state.message ? <p role="status" className="text-sm text-paid">{state.message}</p> : null}
+      {picker.error ? <p role="alert" className="text-sm text-red-bright">{picker.error}</p> : !state.ok ? <p role="alert" className="text-sm text-red-bright">{state.error}</p> : state.message ? <p role="status" className="text-sm text-paid">{state.message}</p> : null}
     </form>
   );
 }

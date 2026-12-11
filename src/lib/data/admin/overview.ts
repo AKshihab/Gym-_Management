@@ -2,7 +2,7 @@ import "server-only";
 import type { Session } from "@/lib/auth/session";
 import { buildRevenueSeries, type RevenuePoint } from "@/lib/charts/revenue";
 import { addDays, todayInDhaka } from "@/lib/domain/membership";
-import type { FinancePayment } from "@/lib/domain/finance";
+import { fetchAll, financeInput } from "./finance";
 import { createClient } from "@/lib/supabase/server";
 
 export type OverviewStats = {
@@ -38,9 +38,9 @@ export async function getOverview(session: Session): Promise<Overview> {
   const today = todayInDhaka();
   const yearStart = `${Number(today.slice(0, 4)) - 1}-${today.slice(5, 7)}-01`;
 
-  const [stats, active, members, expiring, payments, income, expenses, recent] = await Promise.all([
+  const [stats, active, members, expiring, finance, recent] = await Promise.all([
     supabase.rpc("dashboard_stats"),
-    supabase.from("memberships").select("member_id, plan_name").lte("start_date", today).gte("end_date", today),
+    fetchAll("active memberships", (a, b) => supabase.from("memberships").select("member_id, plan_name").lte("start_date", today).gte("end_date", today).order("id").range(a, b)),
     supabase.from("member_overview").select("id, full_name, member_code, joining_date, current_plan_name").is("archived_at", null).order("joining_date", { ascending: false }).order("created_at", { ascending: false }).limit(8),
     supabase
       .from("member_overview")
@@ -49,9 +49,8 @@ export async function getOverview(session: Session): Promise<Overview> {
       .gte("membership_end", today)
       .lte("membership_end", addDays(today, 14))
       .order("membership_end"),
-    isAdmin ? supabase.from("payments").select("amount, paid_on, voided_at, charges(kind)").gte("paid_on", yearStart) : null,
-    isAdmin ? supabase.from("income").select("amount, received_on, category").gte("received_on", yearStart) : null,
-    isAdmin ? supabase.from("expenses").select("amount, spent_on, category").gte("spent_on", yearStart) : null,
+    // Paged: a busy year passes PostgREST's 1000-row limit.
+    isAdmin ? financeInput({ from: yearStart, to: "9999-12-31" }) : null,
     isAdmin
       ? supabase
           .from("payments")
@@ -64,24 +63,15 @@ export async function getOverview(session: Session): Promise<Overview> {
   ]);
 
   const mix = new Map<string, Set<string>>();
-  for (const m of check("active memberships", active)) {
+  for (const m of active) {
     if (!mix.has(m.plan_name)) mix.set(m.plan_name, new Set());
     mix.get(m.plan_name)!.add(m.member_id);
   }
 
   let revenue: RevenuePoint[] | null = null;
-  if (isAdmin && payments && income && expenses) {
+  if (finance) {
     revenue = buildRevenueSeries(
-      {
-        payments: check("payments", payments).map((p) => ({
-          amount: Number(p.amount),
-          date: p.paid_on,
-          kind: (p.charges?.kind ?? "other") as FinancePayment["kind"],
-          voided_at: p.voided_at,
-        })),
-        income: check("income", income).map((i) => ({ amount: Number(i.amount), date: i.received_on, category: i.category })),
-        expenses: check("expenses", expenses).map((e) => ({ amount: Number(e.amount), date: e.spent_on, category: e.category })),
-      },
+      finance,
       today,
       12,
     );

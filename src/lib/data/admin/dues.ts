@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { looksLikeMemberCode } from "@/lib/domain/member-code";
+import { fetchAll } from "./finance";
 import type { parseListParams, SearchParams } from "./list-params";
 
 export const DUE_SORTS = ["amount", "oldest"] as const;
@@ -46,32 +47,36 @@ const likeEscape = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 /** Members who owe money, with the oldest unpaid month and last payment from member_balances. */
 export async function listDues(params: ListParams, filter: DueFilter): Promise<{ rows: DueRow[]; total: number; sum: number }> {
   const supabase = await createClient();
-  let query = supabase
-    .from("member_overview")
-    .select("id, member_code, full_name, phone, current_plan_name, membership_end, membership_state, total_due")
-    .is("archived_at", null)
-    .gt("total_due", 0);
-  if (filter.min !== undefined) query = query.gte("total_due", filter.min);
-  if (filter.max !== undefined) query = query.lte("total_due", filter.max);
-  if (filter.state) query = query.eq("membership_state", filter.state);
-  if (params.q) {
-    const code = looksLikeMemberCode(params.q);
-    if (/^\d+$/.test(params.q)) query = code ? query.or(`member_code.eq.${code},phone.ilike.%${params.q}%`) : query.ilike("phone", `%${params.q}%`);
-    else if (code) query = query.eq("member_code", code);
-    else query = query.ilike("full_name", `%${likeEscape(params.q)}%`);
-  }
+  const build = () => {
+    let query = supabase
+      .from("member_overview")
+      .select("id, member_code, full_name, phone, current_plan_name, membership_end, membership_state, total_due")
+      .is("archived_at", null)
+      .gt("total_due", 0);
+    if (filter.min !== undefined) query = query.gte("total_due", filter.min);
+    if (filter.max !== undefined) query = query.lte("total_due", filter.max);
+    if (filter.state) query = query.eq("membership_state", filter.state);
+    if (params.q) {
+      const code = looksLikeMemberCode(params.q);
+      if (/^\d+$/.test(params.q)) query = code ? query.or(`member_code.eq.${code},phone.ilike.%${params.q}%`) : query.ilike("phone", `%${params.q}%`);
+      else if (code) query = query.eq("member_code", code);
+      else query = query.ilike("full_name", `%${likeEscape(params.q)}%`);
+    }
+    return query;
+  };
 
-  const { data, error } = await query;
-  if (error) throw new Error(`Could not load dues: ${error.message}`);
-  const members = data ?? [];
+  // Paged and batched: past 1000 debtors one request is cut short, and a long id list overflows the URL.
+  const members = await fetchAll("dues", (from, to) => build().order("id").range(from, to));
   if (members.length === 0) return { rows: [], total: 0, sum: 0 };
 
-  const { data: balances, error: balError } = await supabase
-    .from("member_balances")
-    .select("member_id, oldest_due_month, last_paid_on")
-    .in("member_id", members.map((m) => m.id as string));
-  if (balError) throw new Error(`Could not load dues: ${balError.message}`);
-  const byId = new Map((balances ?? []).map((b) => [b.member_id, b]));
+  const ids = members.map((m) => m.id as string);
+  const balances = [];
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await supabase.from("member_balances").select("member_id, oldest_due_month, last_paid_on").in("member_id", ids.slice(i, i + 200));
+    if (error) throw new Error(`Could not load dues: ${error.message}`);
+    balances.push(...(data ?? []));
+  }
+  const byId = new Map(balances.map((b) => [b.member_id, b]));
 
   const all: DueRow[] = members.map((m) => ({
     id: m.id as string,

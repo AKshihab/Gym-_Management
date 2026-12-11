@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateImageUpload } from "./uploads";
+import { photoSizeError, validateImageUpload } from "./uploads";
 
 const file = (bytes: number[] | Uint8Array<ArrayBuffer>, name = "photo.png", type = "image/png") =>
   new File([bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)], name, { type });
@@ -30,5 +30,15 @@ describe("validateImageUpload", () => {
 
   it("asks for a file when none was chosen", async () => {
     expect(await validateImageUpload(file([], "", "application/octet-stream"))).toEqual({ ok: false, error: "Choose a photo to upload." });
+  });
+});
+
+describe("photoSizeError", () => {
+  it("passes a 3 MB photo and no file at all", () => {
+    expect(photoSizeError(new File([new Uint8Array(3 * 1024 * 1024)], "a.jpg"))).toBeNull();
+    expect(photoSizeError(undefined)).toBeNull();
+  });
+  it("names the limit for a file over 5 MB", () => {
+    expect(photoSizeError(new File([new Uint8Array(5 * 1024 * 1024 + 1)], "a.jpg"))).toBe("Photos must be 5 MB or smaller.");
   });
 });

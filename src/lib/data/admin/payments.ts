@@ -6,6 +6,7 @@ import { buildReceipt, type PaymentStatus, type ReceiptRow, type ReceiptView } f
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { PAYMENT_METHODS } from "@/lib/validation/schemas";
+import { fetchAll } from "./finance";
 import type { parseListParams } from "./list-params";
 
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
@@ -113,16 +114,17 @@ export async function listPayments(params: ListParams, filter: PaymentFilter): P
 export async function monthlyCollection(month: string): Promise<{ total: number; count: number; byMethod: Record<PaymentMethod, number> }> {
   const supabase = await createClient();
   const start = monthStart(`${month}-01`);
-  const { data, error } = await supabase.from("payments").select("amount, method").is("voided_at", null).gte("paid_on", start).lt("paid_on", addMonths(start, 1));
-  if (error) throw new Error(`Could not load the month's collection: ${error.message}`);
+  const data = await fetchAll("the month's collection", (a, b) =>
+    supabase.from("payments").select("amount, method").is("voided_at", null).gte("paid_on", start).lt("paid_on", addMonths(start, 1)).order("id").range(a, b),
+  );
   const byMethod = Object.fromEntries(PAYMENT_METHODS.map((m) => [m, 0])) as Record<PaymentMethod, number>;
   let paisa = 0;
-  for (const p of data ?? []) {
+  for (const p of data) {
     const v = Math.round(Number(p.amount) * 100);
     paisa += v;
     byMethod[p.method] = Math.round(byMethod[p.method] * 100 + v) / 100;
   }
-  return { total: paisa / 100, count: data?.length ?? 0, byMethod };
+  return { total: paisa / 100, count: data.length, byMethod };
 }
 
 export type OpenCharge = { id: string; description: string; period_month: string; amount: number; balance: number };

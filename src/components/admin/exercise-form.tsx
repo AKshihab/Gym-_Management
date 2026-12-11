@@ -9,6 +9,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Notice } from "@/components/ui/states";
 import { EXERCISE_CATEGORIES, EXERCISE_CATEGORY_LABEL } from "@/lib/validation/schemas";
 import { keepValues } from "@/components/ui/keep-values";
+import { usePhotoPicker } from "@/components/ui/use-photo-picker";
 
 type Values = { name: string; category: string; instructions: string | null; default_sets: number; default_reps: string };
 
@@ -21,6 +22,7 @@ export function ExerciseForm({ action, values, mode }: { action: (p: ActionResul
     return r;
   }, INITIAL_RESULT);
   const err = (k: string) => (!state.ok ? state.fieldErrors?.[k] : undefined);
+  const picker = usePhotoPicker();
   return (
     <>
       {mode === "create" ? (
@@ -52,8 +54,8 @@ export function ExerciseForm({ action, values, mode }: { action: (p: ActionResul
           <Field label="How to do it" htmlFor="ex-ins" error={err("instructions")}>
             <Textarea id="ex-ins" name="instructions" rows={4} defaultValue={v.instructions ?? ""} />
           </Field>
-          <Field label="Picture" htmlFor="ex-img" error={err("image")} hint="JPG, PNG or WebP, up to 5 MB.">
-            <Input id="ex-img" name="image" type="file" accept="image/jpeg,image/png,image/webp" className="py-1.5 file:mr-3 file:border-0 file:bg-iron file:px-3 file:py-1 file:text-chalk" />
+          <Field label="Picture" htmlFor="ex-img" error={picker.error ?? err("image")} hint="JPG, PNG or WebP, up to 5 MB.">
+            <Input id="ex-img" name="image" type="file" onChange={picker.onChange} accept="image/jpeg,image/png,image/webp" className="py-1.5 file:mr-3 file:border-0 file:bg-iron file:px-3 file:py-1 file:text-chalk" />
           </Field>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>

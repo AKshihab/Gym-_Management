@@ -32,8 +32,10 @@ Install the browser once with `npx playwright install chromium`. The specs:
 
 - `public.spec.ts`: every public page returns 200 with one `h1`, no console errors and no broken images; the footer credit; the gallery lightbox; the mobile menu (Pixel 7 project)
 - `admin-payments.spec.ts`: add a member, pay part of the fee, have an overpayment refused, pay the rest, then check the payments list and the "Partly paid" receipt
-- `access.spec.ts`: a trainer cannot reach payments; a member sees only their own portal and gets a 404 for another member's receipt
+- `access.spec.ts`: a trainer cannot reach payments; an inactive trainer cannot sign in; a member sees only their own portal and gets a 404 for another member's receipt
 - `contact.spec.ts`: a contact message reaches the admin's Messages tab
+- `uploads.spec.ts`: a 3 MB phone photo uploads; a 6 MB one gets "Photos must be 5 MB or smaller."
+- `volume.spec.ts`: the overview chart and the monthly attendance report count every row past PostgREST's 1000-row limit
 
 ## Before a commit
 

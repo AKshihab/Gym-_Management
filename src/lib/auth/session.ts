@@ -28,8 +28,10 @@ export const getSession = cache(async (): Promise<Session | null> => {
     const { data } = await supabase.from("members").select("id").eq("user_id", userId).maybeSingle();
     memberId = data?.id ?? null;
   } else if (profile.role === "trainer") {
-    const { data } = await supabase.from("trainers").select("id").eq("user_id", userId).maybeSingle();
-    trainerId = data?.id ?? null;
+    const { data } = await supabase.from("trainers").select("id, status").eq("user_id", userId).maybeSingle();
+    // An inactive or on-leave trainer has no staff access (the database enforces the same rule).
+    if (data?.status !== "active") return null;
+    trainerId = data.id;
   }
   return { userId, role: profile.role, fullName: profile.full_name, memberId, trainerId };
 });

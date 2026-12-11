@@ -46,6 +46,13 @@ export async function signIn(_prev: ActionResult, form: FormData): Promise<Actio
       return { ok: false, error: "This membership is archived. Contact the gym front desk." };
     }
   }
+  if (role === "trainer") {
+    const { data: trainer } = await supabase.from("trainers").select("status").eq("user_id", data.user.id).maybeSingle();
+    if (trainer?.status !== "active") {
+      await supabase.auth.signOut();
+      return { ok: false, error: "This trainer login is switched off. Ask the gym admin." };
+    }
+  }
 
   // A member who signs in on the staff page, or staff on the member page, still lands on their own home.
   const target = parsed.data.next ? safeNext(parsed.data.next, role) : homeFor(role);

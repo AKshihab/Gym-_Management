@@ -5,6 +5,7 @@ import { INITIAL_RESULT, type ActionResult } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/form";
 import { keepValues } from "@/components/ui/keep-values";
+import { usePhotoPicker } from "@/components/ui/use-photo-picker";
 import { Notice } from "@/components/ui/states";
 import { GALLERY_CATEGORIES, GALLERY_CATEGORY_LABEL } from "@/lib/validation/schemas";
 
@@ -19,11 +20,12 @@ export function GalleryUploadForm({ action }: { action: Action }) {
     return r;
   }, INITIAL_RESULT);
   const err = (k: string) => (!state.ok ? state.fieldErrors?.[k] : undefined);
+  const picker = usePhotoPicker();
   return (
     <form ref={ref} action={formAction} {...keepValues(formAction)} className="grid gap-4 sm:grid-cols-[1fr_1fr_160px_auto] sm:items-end" noValidate>
       {!state.ok && !state.fieldErrors ? <div className="sm:col-span-4"><Notice tone="error">{state.error}</Notice></div> : null}
-      <Field label="Photo" htmlFor="gl-file" error={err("image")} hint="JPG, PNG or WebP, up to 5 MB." required>
-        <Input id="gl-file" name="image" type="file" accept="image/jpeg,image/png,image/webp" className="py-1.5 file:mr-3 file:border-0 file:bg-iron file:px-3 file:py-1 file:text-chalk" />
+      <Field label="Photo" htmlFor="gl-file" error={picker.error ?? err("image")} hint="JPG, PNG or WebP, up to 5 MB." required>
+        <Input id="gl-file" name="image" type="file" onChange={picker.onChange} accept="image/jpeg,image/png,image/webp" className="py-1.5 file:mr-3 file:border-0 file:bg-iron file:px-3 file:py-1 file:text-chalk" />
       </Field>
       <Field label="Caption" htmlFor="gl-caption" error={err("caption")}><Input id="gl-caption" name="caption" maxLength={120} /></Field>
       <Field label="Category" htmlFor="gl-cat" error={err("category")}>

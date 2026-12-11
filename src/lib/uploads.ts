@@ -1,11 +1,17 @@
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const TOO_LARGE = "Photos must be 5 MB or smaller.";
+
+/** Size check the browser can run before uploading, so an oversize photo never reaches the server. */
+export function photoSizeError(file: File | null | undefined): string | null {
+  return file && file.size > MAX_PHOTO_BYTES ? TOO_LARGE : null;
+}
 
 type UploadCheck = { ok: true; ext: "jpg" | "png" | "webp"; contentType: string } | { ok: false; error: string };
 
 /** Trusts the file's bytes, not its name or the browser's claimed type. */
 export async function validateImageUpload(file: File): Promise<UploadCheck> {
   if (!file || file.size === 0) return { ok: false, error: "Choose a photo to upload." };
-  if (file.size > MAX_PHOTO_BYTES) return { ok: false, error: "Photos must be 5 MB or smaller." };
+  if (file.size > MAX_PHOTO_BYTES) return { ok: false, error: TOO_LARGE };
 
   const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
   const at = (i: number, bytes: number[]) => bytes.every((b, j) => head[i + j] === b);

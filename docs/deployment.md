@@ -13,7 +13,7 @@ The production setup is a hosted Supabase project plus the Next.js app on Hostin
    npx supabase db push
    ```
 
-   This applies migrations 1–5: schema, functions, RLS, storage and defaults. `seed.sql` never runs on `db push`, so production has no demo accounts or demo data. Never run `npx supabase db reset --linked`; it wipes the production database.
+   This applies every migration in `supabase/migrations`: schema, functions, RLS, storage, defaults and the review fixes. Run it again after pulling new migrations. `seed.sql` never runs on `db push`, so production has no demo accounts or demo data. Never run `npx supabase db reset --linked`; it wipes the production database.
 
 3. Authentication settings (Dashboard → Authentication):
    - **Site URL:** the public address, for example `https://gym.example.com`

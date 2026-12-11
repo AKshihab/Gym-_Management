@@ -8,10 +8,11 @@ import { Notice } from "@/components/ui/states";
 import { INITIAL_RESULT, type ActionResult } from "@/lib/actions";
 import { keepValues } from "@/components/ui/keep-values";
 
-export function ProgressLogForm({ memberId, exercises, today }: { memberId: string; exercises: Array<{ id: string; name: string }>; today: string }) {
+/** Staff log for any member; the portal passes its own action, which logs for the signed-in member only. */
+export function ProgressLogForm({ memberId, exercises, today, action = addProgressLog }: { memberId: string; exercises: Array<{ id: string; name: string }>; today: string; action?: (p: ActionResult, f: FormData) => Promise<ActionResult> }) {
   const ref = useRef<HTMLFormElement>(null);
   const [state, formAction, pending] = useActionState(async (p: ActionResult, f: FormData) => {
-    const r = await addProgressLog(p, f);
+    const r = await action(p, f);
     if (r.ok) ref.current?.reset();
     return r;
   }, INITIAL_RESULT);

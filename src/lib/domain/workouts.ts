@@ -32,3 +32,9 @@ export function bestLiftSeries(
   }
   return [...best].sort(([a], [b]) => a.localeCompare(b)).map(([date, weightKg]) => ({ date, weightKg }));
 }
+
+/** The plan editor's day number (1 Saturday … 7 Friday) for a `YYYY-MM-DD` date. */
+export function weekdayOf(date: string): 1 | 2 | 3 | 4 | 5 | 6 | 7 {
+  const js = new Date(`${date.slice(0, 10)}T00:00:00Z`).getUTCDay(); // 0 Sunday … 6 Saturday
+  return (((js + 1) % 7) + 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
+}

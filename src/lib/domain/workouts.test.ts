@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bestLiftSeries, groupByDay, WEEKDAY_LABEL } from "./workouts";
+import { bestLiftSeries, groupByDay, WEEKDAY_LABEL, weekdayOf } from "./workouts";
 
 describe("groupByDay", () => {
   it("always returns the 7 days of the Bangladesh week", () => {
@@ -34,5 +34,14 @@ describe("bestLiftSeries", () => {
       { date: "2026-03-03", weightKg: 55 },
       { date: "2026-03-10", weightKg: 70 },
     ]);
+  });
+});
+
+describe("weekdayOf", () => {
+  it("numbers the week from Saturday, like the plan editor", () => {
+    expect(weekdayOf("2026-12-12")).toBe(1); // Saturday
+    expect(weekdayOf("2026-12-13")).toBe(2); // Sunday
+    expect(weekdayOf("2026-12-14")).toBe(3); // Monday
+    expect(weekdayOf("2026-12-11")).toBe(7); // Friday
   });
 });

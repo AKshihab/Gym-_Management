@@ -316,3 +316,14 @@ export const passwordChangeSchema = z
   .superRefine((v, ctx) => {
     if (v.new_password !== v.confirm_password) ctx.addIssue({ code: "custom", path: ["confirm_password"], message: "The new passwords don't match." });
   });
+
+/** One progress entry: an exercise with what was lifted, or a general note. */
+export const progressLogSchema = z.object({
+  member_id: z.uuid({ error: "Choose a member." }),
+  exercise_id: z.preprocess((v) => (v === "" ? null : v), z.uuid().nullable()),
+  logged_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Pick a date." }),
+  sets: z.preprocess((v) => (v === "" || v === null ? null : v), z.coerce.number().int().min(1).max(50).nullable()),
+  reps: z.preprocess((v) => (typeof v === "string" ? v.trim() || null : null), z.string().max(20).nullable()),
+  weight_kg: z.preprocess((v) => (v === "" || v === null ? null : v), z.coerce.number({ error: "Enter the weight in kg." }).min(0).max(1000).nullable()),
+  notes: z.preprocess((v) => (typeof v === "string" ? v.trim() || null : null), z.string().max(300).nullable()),
+});

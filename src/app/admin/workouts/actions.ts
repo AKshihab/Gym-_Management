@@ -9,7 +9,7 @@ import { requireActionRole } from "@/lib/auth/session";
 import { TAGS } from "@/lib/data/tags";
 import { removePublicImage, uploadPublicImage } from "@/lib/storage/public-media";
 import { createClient } from "@/lib/supabase/server";
-import { exerciseSchema, workoutItemSchema, workoutPlanSchema } from "@/lib/validation/schemas";
+import { exerciseSchema, progressLogSchema, workoutItemSchema, workoutPlanSchema } from "@/lib/validation/schemas";
 
 const STAFF = ["admin", "trainer"] as const;
 const CHECK = "Check the highlighted fields.";
@@ -252,20 +252,11 @@ export async function endAssignment(id: string): Promise<ActionResult> {
 
 /* ---------- progress ---------- */
 
-const logSchema = z.object({
-  member_id: z.uuid({ error: "Choose a member." }),
-  exercise_id: z.preprocess((v) => (v === "" ? null : v), z.uuid().nullable()),
-  logged_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Pick a date." }),
-  sets: z.preprocess((v) => (v === "" || v === null ? null : v), z.coerce.number().int().min(1).max(50).nullable()),
-  reps: z.preprocess((v) => (typeof v === "string" ? v.trim() || null : null), z.string().max(20).nullable()),
-  weight_kg: z.preprocess((v) => (v === "" || v === null ? null : v), z.coerce.number({ error: "Enter the weight in kg." }).min(0).max(1000).nullable()),
-  notes: z.preprocess((v) => (typeof v === "string" ? v.trim() || null : null), z.string().max(300).nullable()),
-});
 
 export async function addProgressLog(_prev: ActionResult, form: FormData): Promise<ActionResult> {
   const session = await staff();
   if (!session) return { ok: false, error: FORBIDDEN };
-  const parsed = logSchema.safeParse(Object.fromEntries(["member_id", "exercise_id", "logged_on", "sets", "reps", "weight_kg", "notes"].map((k) => [k, form.get(k)])));
+  const parsed = progressLogSchema.safeParse(Object.fromEntries(["member_id", "exercise_id", "logged_on", "sets", "reps", "weight_kg", "notes"].map((k) => [k, form.get(k)])));
   if (!parsed.success) return { ok: false, error: CHECK, fieldErrors: fieldErrors(parsed.error.issues) };
   if (!parsed.data.exercise_id && !parsed.data.notes) return { ok: false, error: CHECK, fieldErrors: { exercise_id: "Choose an exercise or write a note." } };
   const supabase = await createClient();

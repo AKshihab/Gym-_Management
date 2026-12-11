@@ -122,6 +122,16 @@
   animation: fade-in 700ms ease-out 450ms both;
 }
 
+/* Hero photo settles from a slight zoom while the headline rises. Never transparent: it is the LCP image. */
+@keyframes settle {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+
+.hero-settle {
+  animation: settle 2400ms var(--ease-out-strong) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -137,5 +147,8 @@
   }
   .no-print {
     display: none !important;
+  }
+  .hero-settle {
+    animation: none !important;
   }
 }

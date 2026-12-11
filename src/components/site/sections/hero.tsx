@@ -13,7 +13,7 @@ export function Hero({ subtext }: { subtext: string }) {
         fill
         priority
         sizes="100vw"
-        className="-z-10 object-cover"
+        className="hero-settle -z-10 object-cover"
         style={{ objectPosition: photo.position }}
       />
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/55 to-ink/10" aria-hidden />

@@ -138,7 +138,9 @@
   so browsers without scroll-driven animations, reduced motion and print get the finished page.
 */
 .reveal-rise {
+  /* clip, not hidden: hidden would make the h2 a scroll container, and view() would track it instead of the page. */
   overflow: hidden;
+  overflow: clip;
   padding-bottom: 0.12em;
   margin-bottom: -0.12em;
 }
@@ -170,62 +172,64 @@
   }
 }
 
-/* Dialogs answer the tap: the mobile menu slides in from the right edge, the lightbox fades. */
+/*
+  Dialogs answer the tap: the mobile menu slides in from the right edge, the lightbox fades.
+  The entry runs everywhere @starting-style works. The exit needs `overlay` to keep the dialog
+  in the top layer while it leaves; browsers without it (Safari, Firefox today) close instantly.
+*/
 @media (prefers-reduced-motion: no-preference) {
-  .dialog-slide {
-    translate: 100% 0;
-    transition:
-      translate 320ms var(--ease-out-strong),
-      overlay 320ms allow-discrete,
-      display 320ms allow-discrete;
-  }
-
   .dialog-slide[open] {
     translate: 0 0;
+    transition: translate 320ms var(--ease-out-strong);
+  }
+
+  .dialog-fade[open] {
+    opacity: 1;
+    transition: opacity 200ms ease-out;
+  }
+
+  .dialog-slide[open]::backdrop,
+  .dialog-fade[open]::backdrop {
+    opacity: 1;
+    transition: opacity 200ms ease-out;
   }
 
   @starting-style {
     .dialog-slide[open] {
       translate: 100% 0;
     }
-  }
 
-  .dialog-fade {
-    opacity: 0;
-    transition:
-      opacity 200ms ease-out,
-      overlay 200ms allow-discrete,
-      display 200ms allow-discrete;
-  }
-
-  .dialog-fade[open] {
-    opacity: 1;
-  }
-
-  @starting-style {
-    .dialog-fade[open] {
+    .dialog-fade[open],
+    .dialog-slide[open]::backdrop,
+    .dialog-fade[open]::backdrop {
       opacity: 0;
     }
   }
 
-  .dialog-slide::backdrop,
-  .dialog-fade::backdrop {
-    opacity: 0;
-    transition:
-      opacity 200ms ease-out,
-      overlay 320ms allow-discrete,
-      display 320ms allow-discrete;
-  }
+  @supports (overlay: auto) {
+    .dialog-slide {
+      translate: 100% 0;
+      transition:
+        translate 320ms var(--ease-out-strong),
+        overlay 320ms allow-discrete,
+        display 320ms allow-discrete;
+    }
 
-  .dialog-slide[open]::backdrop,
-  .dialog-fade[open]::backdrop {
-    opacity: 1;
-  }
-
-  @starting-style {
-    .dialog-slide[open]::backdrop,
-    .dialog-fade[open]::backdrop {
+    .dialog-fade {
       opacity: 0;
+      transition:
+        opacity 200ms ease-out,
+        overlay 200ms allow-discrete,
+        display 200ms allow-discrete;
+    }
+
+    .dialog-slide::backdrop,
+    .dialog-fade::backdrop {
+      opacity: 0;
+      transition:
+        opacity 200ms ease-out,
+        overlay 320ms allow-discrete,
+        display 320ms allow-discrete;
     }
   }
 }

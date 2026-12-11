@@ -108,3 +108,16 @@ test("the gallery lightbox fades in", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Photo viewer" })).toBeVisible();
   expect((await anim(page, 'dialog[aria-label="Photo viewer"]')).transition).toContain("opacity");
 });
+
+test("a title below the fold waits lowered until it scrolls into view", async ({ page }) => {
+  await page.goto("/");
+  const span = page.locator("#programs-title > span");
+  const tracksPage = await span.evaluate((el) => {
+    const timeline = el.getAnimations()[0]?.timeline as (AnimationTimeline & { source?: Element }) | null | undefined;
+    return timeline?.constructor.name === "ViewTimeline" && timeline.source === document.documentElement;
+  });
+  expect(tracksPage).toBe(true);
+  expect(await isSettled(page, "#programs-title > span")).toBe(false);
+  await page.locator("#programs-title").evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect.poll(() => isSettled(page, "#programs-title > span")).toBe(true);
+});

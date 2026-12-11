@@ -28,4 +28,17 @@ describe("motion CSS stays progressive", () => {
     expect(uses.length).toBeGreaterThanOrEqual(2);
     for (const i of uses) expect(i).toBeGreaterThan(gate);
   });
+
+  it("dialog exit transitions only run where the browser supports overlay", () => {
+    // Without `overlay`, a closing dialog leaves the top layer at once and renders in-flow mid-transition.
+    const supports = css.indexOf("@supports (overlay: auto)");
+    expect(supports).toBeGreaterThan(-1);
+    const discrete = [...css.matchAll(/allow-discrete/g)].map((m) => m.index!);
+    expect(discrete.length).toBeGreaterThan(0);
+    for (const i of discrete) expect(i).toBeGreaterThan(supports);
+    for (const base of [/\.dialog-slide\s*\{/, /\.dialog-fade\s*\{/]) {
+      const at = css.search(base);
+      expect(at).toBeGreaterThan(supports);
+    }
+  });
 });

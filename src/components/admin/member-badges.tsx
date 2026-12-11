@@ -16,7 +16,7 @@ export function AccountStatusBadge({ status, archived }: { status: string | null
 }
 
 const CHARGE_TONE: Record<string, Tone> = { paid: "paid", partial: "partial", due: "due" };
-const CHARGE_LABEL: Record<string, string> = { paid: "Paid", partial: "Partly paid", due: "Due" };
+const CHARGE_LABEL: Record<string, string> = { paid: "Paid", partial: "Partial", due: "Due" };
 
 export function ChargeBadge({ status }: { status: string | null }) {
   return <Badge tone={CHARGE_TONE[status ?? ""] ?? "muted"}>{CHARGE_LABEL[status ?? ""] ?? "Unknown"}</Badge>;

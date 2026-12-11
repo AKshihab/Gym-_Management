@@ -8,7 +8,7 @@ import type {
 } from "react";
 
 const control =
-  "w-full rounded-xs border border-steel bg-ink px-3 text-[15px] text-chalk placeholder:text-smoke/80 transition-colors hover:border-smoke focus:border-chalk focus:outline-none aria-[invalid=true]:border-red disabled:opacity-60";
+  "w-full rounded-xs border border-steel bg-ink px-3 text-[15px] text-chalk placeholder:text-smoke/80 transition-colors hover:border-smoke focus:border-chalk focus:outline-hidden aria-[invalid=true]:border-red disabled:opacity-60";
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(control, "h-10", className)} {...props} />;

@@ -1,5 +1,8 @@
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader } from "@/components/site/header";
+import { JsonLd } from "@/components/site/json-ld";
+import { buildGymJsonLd } from "@/lib/seo";
+import { siteUrl } from "@/lib/site";
 import { getSiteSettings } from "@/lib/data/public";
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
@@ -14,6 +17,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <SiteFooter settings={settings} />
+      <JsonLd data={buildGymJsonLd(settings, siteUrl())} />
     </>
   );
 }

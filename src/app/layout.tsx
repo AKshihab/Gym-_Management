@@ -23,6 +23,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Natural Fitness Gym",
     locale: "en_BD",
+    images: [{ url: "/images/site/og.jpg", width: 1200, height: 630, alt: "Natural Fitness Gym training floor" }],
   },
   twitter: { card: "summary_large_image" },
 };

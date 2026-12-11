@@ -51,7 +51,7 @@ export function Lightbox({
         if (Math.abs(dx) > 40) move(dx < 0 ? 1 : -1);
         touchX.current = null;
       }}
-      className="m-0 h-dvh max-h-none w-screen max-w-none bg-ink/95 p-0 text-chalk backdrop:bg-ink/80"
+      className="dialog-fade m-0 h-dvh max-h-none w-screen max-w-none bg-ink/95 p-0 text-chalk backdrop:bg-ink/80"
     >
       {photo ? (
         <div className="relative flex h-full flex-col">

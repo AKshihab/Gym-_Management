@@ -170,6 +170,66 @@
   }
 }
 
+/* Dialogs answer the tap: the mobile menu slides in from the right edge, the lightbox fades. */
+@media (prefers-reduced-motion: no-preference) {
+  .dialog-slide {
+    translate: 100% 0;
+    transition:
+      translate 320ms var(--ease-out-strong),
+      overlay 320ms allow-discrete,
+      display 320ms allow-discrete;
+  }
+
+  .dialog-slide[open] {
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .dialog-slide[open] {
+      translate: 100% 0;
+    }
+  }
+
+  .dialog-fade {
+    opacity: 0;
+    transition:
+      opacity 200ms ease-out,
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+
+  .dialog-fade[open] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .dialog-fade[open] {
+      opacity: 0;
+    }
+  }
+
+  .dialog-slide::backdrop,
+  .dialog-fade::backdrop {
+    opacity: 0;
+    transition:
+      opacity 200ms ease-out,
+      overlay 320ms allow-discrete,
+      display 320ms allow-discrete;
+  }
+
+  .dialog-slide[open]::backdrop,
+  .dialog-fade[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .dialog-slide[open]::backdrop,
+    .dialog-fade[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

@@ -21,4 +21,11 @@ describe("motion CSS stays progressive", () => {
     const rules = [...before.matchAll(/\.reveal-[a-z]+[^{]*\{([^}]*)\}/g)].map((m) => m[1]);
     for (const body of rules) expect(body).not.toMatch(/transform|translate|clip-path|opacity|animation/);
   });
+
+  it("dialog transitions sit inside the reduced-motion gate", () => {
+    const gate = css.indexOf(GATE);
+    const uses = [...css.matchAll(/\.dialog-(slide|fade)/g)].map((m) => m.index!);
+    expect(uses.length).toBeGreaterThanOrEqual(2);
+    for (const i of uses) expect(i).toBeGreaterThan(gate);
+  });
 });

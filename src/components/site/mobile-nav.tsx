@@ -24,7 +24,7 @@ export function MobileNav() {
       <dialog
         ref={dialog}
         aria-label="Site menu"
-        className="m-0 h-dvh max-h-none w-screen max-w-none bg-ink p-0 text-chalk backdrop:bg-ink"
+        className="dialog-slide m-0 h-dvh max-h-none w-screen max-w-none bg-ink p-0 text-chalk backdrop:bg-ink"
       >
         <div className="flex h-full flex-col px-6 pb-10 pt-4">
           <div className="flex h-12 items-center justify-between">

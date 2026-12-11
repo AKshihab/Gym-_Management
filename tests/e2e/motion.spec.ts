@@ -80,3 +80,31 @@ test("no public page scrolls sideways at phone width @mobile", async ({ page }) 
     expect(scroll, path).toBeLessThanOrEqual(client);
   }
 });
+
+test("the mobile menu slides in from the right and back out @mobile", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const menu = page.getByRole("dialog", { name: "Site menu" });
+  await expect(menu).toBeVisible();
+  expect((await anim(page, 'dialog[aria-label="Site menu"]')).transition).toContain("translate");
+  await expect.poll(async () => Math.round((await menu.boundingBox())!.x)).toBe(0);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+});
+
+test("with reduced motion the mobile menu opens without sliding @mobile", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  expect((await anim(page, 'dialog[aria-label="Site menu"]')).transition).not.toContain("translate");
+});
+
+test("the gallery lightbox fades in", async ({ page }) => {
+  await page.goto("/gallery");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /^Open photo/ }).first().click();
+  await expect(page.getByRole("dialog", { name: "Photo viewer" })).toBeVisible();
+  expect((await anim(page, 'dialog[aria-label="Photo viewer"]')).transition).toContain("opacity");
+});

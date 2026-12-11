@@ -11,6 +11,7 @@ import { ConfirmButton } from "@/components/admin/confirm-button";
 import { AccountStatusBadge, MemberAvatar, MembershipBadge } from "@/components/admin/member-badges";
 import { MemberLoginDialog } from "@/components/admin/member-login-dialog";
 import { MemberPhotoUpload } from "@/components/admin/member-photo-upload";
+import { MemberQr } from "@/components/admin/member-qr";
 import { buttonVariants } from "@/components/ui/button";
 import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { EmptyState, Notice, PanelSkeleton, Skeleton } from "@/components/ui/states";
@@ -234,6 +235,13 @@ async function OverviewTab({ id, photo }: { id: string; photo: string | null }) 
             </PanelBody>
           </Panel>
         ) : null}
+
+        <Panel>
+          <PanelHeader title="Check-in card" />
+          <PanelBody>
+            <MemberQr code={m.member_code ?? ""} name={m.full_name ?? ""} />
+          </PanelBody>
+        </Panel>
 
         {isAdmin ? (
           <Panel>

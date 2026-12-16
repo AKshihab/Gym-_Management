@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { images } from "@/content/images";
 import type { PublicProgram } from "@/lib/data/public";
+import { Accent, Eyebrow, UnderLink } from "../accents";
 import { SmartImage } from "../smart-image";
 import { SectionTitle, Wrap } from "./section";
 
@@ -39,13 +39,16 @@ export function ProgramRows({ programs }: { programs: PublicProgram[] }) {
 
 export function ProgramsList({ programs }: { programs: PublicProgram[] }) {
   return (
-    <section aria-labelledby="programs-title" className="py-20 sm:py-28">
+    <section aria-labelledby="programs-title" className="py-20 lg:py-28">
       <Wrap>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <SectionTitle id="programs-title">Programs</SectionTitle>
-          <Link href="/programs" className="font-semibold text-chalk underline decoration-red decoration-2 underline-offset-8 hover:decoration-chalk">
-            All programs
-          </Link>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <Eyebrow>Train with a plan</Eyebrow>
+            <SectionTitle id="programs-title" className="mt-5">
+              Workout <Accent>programs.</Accent>
+            </SectionTitle>
+          </div>
+          <UnderLink href="/programs">All programs</UnderLink>
         </div>
         <div className="mt-10">
           {programs.length === 0 ? (

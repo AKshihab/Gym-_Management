@@ -37,4 +37,15 @@ describe("PlansTable", () => {
     render(<PlansTable plans={[]} />);
     expect(screen.getByText("Membership plans will be listed here soon.")).toBeInTheDocument();
   });
+  it("marks the featured plan with a red border, not a red card", () => {
+    render(<PlansTable plans={[plan({ is_featured: true })]} />);
+    const card = screen.getByRole("listitem", { name: "1 Month plan" });
+    expect(card).toHaveClass("border-red");
+    expect(card).not.toHaveClass("bg-red");
+  });
+  it("recommends nothing when no plan is featured", () => {
+    render(<PlansTable plans={[plan({ id: "a" }), plan({ id: "b" }), plan({ id: "c" })]} />);
+    expect(screen.queryByText("Recommended")).toBeNull();
+    expect(screen.getAllByRole("link", { name: /join now/i })).toHaveLength(3);
+  });
 });

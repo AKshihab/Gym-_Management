@@ -1,18 +1,22 @@
 import Link from "next/link";
 import type { PublicGalleryImage } from "@/lib/data/public";
+import { Accent, Eyebrow, UnderLink } from "../accents";
 import { SmartImage } from "../smart-image";
 import { SectionTitle, Wrap } from "./section";
 
 export function GalleryStrip({ photos }: { photos: PublicGalleryImage[] }) {
   if (photos.length === 0) return null;
   return (
-    <section aria-labelledby="gallery-title" className="pb-20 sm:pb-28">
+    <section aria-labelledby="gallery-title" className="pb-20 lg:pb-28">
       <Wrap>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <SectionTitle id="gallery-title">Inside the gym</SectionTitle>
-          <Link href="/gallery" className="font-semibold text-chalk underline decoration-red decoration-2 underline-offset-8 hover:decoration-chalk">
-            Open the gallery
-          </Link>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <Eyebrow>Take a look</Eyebrow>
+            <SectionTitle id="gallery-title" className="mt-5">
+              Inside the <Accent>gym.</Accent>
+            </SectionTitle>
+          </div>
+          <UnderLink href="/gallery">Open the gallery</UnderLink>
         </div>
         <ul className="mt-10 columns-2 gap-2 md:columns-4 [&>li]:mb-2">
           {photos.slice(0, 8).map((p, i) => (

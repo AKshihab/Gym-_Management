@@ -1,18 +1,19 @@
 {
- "source": "Pexels (pexels.com/license: free to use, attribution appreciated)",
+ "source": "Pexels (pexels.com/license) unless an entry names Unsplash (unsplash.com/license): free to use, attribution appreciated",
  "images": [
   {
    "slot": "hero",
    "group": "site",
    "name": "hero",
-   "pexelsId": 6389516,
-   "photographer": "Tima Miroshnichenko",
-   "alt": "Loaded barbell resting on a misty gym floor beside tall windows",
+   "photographer": "Danielle Cerullo",
+   "alt": "Rows of dumbbells on racks beside a member training in a bright gym",
    "width": 2400,
    "height": 1350,
    "format": "webp",
    "position": "centre",
-   "url": "https://www.pexels.com/photo/6389516/"
+   "url": "https://unsplash.com/photos/CQfNt66ttZM",
+   "source": "Unsplash",
+   "imageUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=2400&q=85"
   },
   {
    "slot": "og",

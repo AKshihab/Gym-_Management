@@ -17,4 +17,11 @@ describe("load motion wiring", () => {
     expect(inner).toHaveTextContent("About us");
     expect(screen.getByText("Intro text")).toHaveClass("fade-in-late");
   });
+
+  it("the hero has the new headline and buttons", () => {
+    render(<Hero subtext="x" />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Build your body. Transform your life.");
+    expect(screen.getByRole("link", { name: "Explore Membership" })).toHaveAttribute("href", "/membership");
+    expect(screen.getByRole("link", { name: "Discover Our Gym" })).toHaveAttribute("href", "/about");
+  });
 });

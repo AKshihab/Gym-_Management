@@ -1,6 +1,6 @@
 // Downloads the curated photos listed in image-sources.json, crops and converts them,
 // checks each file, copies it into public/images and writes docs/image-credits.md.
-// Run: node scripts/fetch-images.mjs
+// Run: node scripts/fetch-images.mjs [--only <name>]
 import { mkdtemp, readFile, writeFile, mkdir, copyFile, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -11,9 +11,13 @@ const { images } = JSON.parse(await readFile(path.join(root, "scripts/image-sour
 const work = await mkdtemp(path.join(tmpdir(), "nfg-images-"));
 const MAX = 440 * 1024;
 const dims = {};
+const onlyAt = process.argv.indexOf("--only");
+const only = onlyAt === -1 ? undefined : process.argv[onlyAt + 1];
+const wanted = onlyAt === -1 ? images : images.filter((i) => i.name === only);
+if (wanted.length === 0) throw new Error(`No image named ${only}`);
 
-for (const img of images) {
-  const url = `https://images.pexels.com/photos/${img.pexelsId}/pexels-photo-${img.pexelsId}.jpeg?auto=compress&cs=tinysrgb&w=${Math.max(img.width, 1600) * 1.5}`;
+for (const img of wanted) {
+  const url = img.imageUrl ?? `https://images.pexels.com/photos/${img.pexelsId}/pexels-photo-${img.pexelsId}.jpeg?auto=compress&cs=tinysrgb&w=${Math.max(img.width, 1600) * 1.5}`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${img.name}: HTTP ${res.status}`);
   const input = Buffer.from(await res.arrayBuffer());
@@ -44,10 +48,10 @@ for (const img of images) {
   console.log(`${img.group}/${file}`.padEnd(34), `${out.info.width}x${out.info.height}`.padEnd(10), `${Math.round((await stat(tmp)).size / 1024)} KB q${quality}`);
 }
 
-const rows = images.map((i) => `| \`/images/${i.group}/${i.name}.${i.format}\` | ${i.alt} | ${i.photographer} | [Pexels](${i.url}) |`);
+const rows = images.map((i) => `| \`/images/${i.group}/${i.name}.${i.format}\` | ${i.alt} | ${i.photographer} | [${i.source ?? "Pexels"}](${i.url}) |`);
 await writeFile(
   path.join(root, "docs/image-credits.md"),
-  `# Image credits\n\nAll site photos come from [Pexels](https://www.pexels.com/license/), free to use. Photographers are credited below with thanks.\nRegenerate with \`node scripts/fetch-images.mjs\` after editing \`scripts/image-sources.json\`.\n\n| File | Shows | Photographer | Source |\n|---|---|---|---|\n${rows.join("\n")}\n`,
+  `# Image credits\n\nSite photos come from [Pexels](https://www.pexels.com/license/) and [Unsplash](https://unsplash.com/license), free to use. Photographers are credited below with thanks.\nRegenerate with \`node scripts/fetch-images.mjs\` after editing \`scripts/image-sources.json\`.\n\n| File | Shows | Photographer | Source |\n|---|---|---|---|\n${rows.join("\n")}\n`,
 );
 await writeFile(path.join(work, "dimensions.json"), JSON.stringify(dims, null, 1));
 console.log("dimensions:", path.join(work, "dimensions.json"));

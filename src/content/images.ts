@@ -19,7 +19,14 @@ function img(src: string, alt: string, width: number, height: number, name: stri
 const fallback = img("/images/site/fallback.webp", "Weight plate standing on a quiet gym floor", 1200, 900, "Tima Miroshnichenko", 6389891);
 
 export const images = {
-  hero: { ...img("/images/site/hero.webp", "Loaded barbell resting on a misty gym floor beside tall windows", 2400, 1350, "Tima Miroshnichenko", 6389516), position: "50% 60%" },
+  hero: {
+    src: "/images/site/hero.webp",
+    alt: "Rows of dumbbells on racks beside a member training in a bright gym",
+    width: 2400,
+    height: 1350,
+    credit: { name: "Danielle Cerullo", url: "https://unsplash.com/photos/CQfNt66ttZM" },
+    position: "50% 43%",
+  },
   about: [img("/images/site/about-room.webp", "Open training room with rings, ropes and plyo boxes in soft window light", 1600, 1067, "Tima Miroshnichenko", 6390225), img("/images/site/about-coaching.webp", "Coach and member reviewing a training plan on a clipboard", 1600, 900, "Vitaly Gariev", 39219680)] as [SiteImage, SiteImage],
   whyUs: img("/images/site/why-us.webp", "Dumbbell racks and medicine balls along a brick wall in a dim gym", 1200, 1600, "Tima Miroshnichenko", 6389892),
   facilities: {

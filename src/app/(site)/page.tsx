@@ -7,6 +7,7 @@ import { PlansTable } from "@/components/site/sections/plans-table";
 import { ProgramsList } from "@/components/site/sections/programs-list";
 import { SectionTitle, Wrap } from "@/components/site/sections/section";
 import { TestimonialsBand } from "@/components/site/sections/testimonials-band";
+import { Ticker } from "@/components/site/sections/ticker";
 import { TrainersRow } from "@/components/site/sections/trainers-row";
 import { WhyUs } from "@/components/site/sections/why-us";
 import { getActivePlans, getGallery, getPublicPrograms, getPublicTrainers, getSiteSettings, getTestimonials } from "@/lib/data/public";
@@ -26,6 +27,7 @@ export default async function HomePage() {
   return (
     <>
       <Hero subtext={settings.hero_subtext} />
+      <Ticker />
       <AboutSplit body={settings.about_body} philosophy={settings.philosophy} />
       <WhyUs />
       <FacilitiesMosaic />

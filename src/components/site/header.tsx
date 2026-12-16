@@ -9,7 +9,7 @@ import { Wrap } from "./sections/section";
 
 export function SiteHeader() {
   return (
-    <header className="fixed inset-x-0 top-0 z-40 h-(--site-header) border-b border-white/12 bg-ink/65 backdrop-blur-[14px]">
+    <header className="fixed inset-x-0 top-0 z-40 h-(--site-header) border-b border-white/12 bg-ink/85 backdrop-blur-[14px]">
       <Wrap className="flex h-full items-center justify-between gap-6">
         <Link href="/" aria-label="Natural Fitness Gym" className="shrink-0">
           <BrandMark />

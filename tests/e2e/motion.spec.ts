@@ -90,6 +90,51 @@ test("no public page scrolls sideways at 360px @mobile", async ({ page }) => {
   }
 });
 
+test("no public page scrolls sideways between phone and desktop widths", async ({ page }) => {
+  for (const width of [640, 700, 768, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of PAGES) {
+      await page.goto(path);
+      const [scroll, client] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+      expect(scroll, `${path} at ${width}px`).toBeLessThanOrEqual(client);
+    }
+  }
+});
+
+test("no text on the home page is smaller than 12px", async ({ page }) => {
+  await page.goto("/");
+  const small = await page.evaluate(() =>
+    [...document.querySelectorAll("header *, main *, footer *")]
+      .filter((el) => [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim()))
+      .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 12)
+      .map((el) => el.textContent),
+  );
+  expect(small).toEqual([]);
+});
+
+test("header links stay readable over the light section", async ({ page }) => {
+  await page.goto("/");
+  // Contrast of the link colour against the bar blended over the section's #f0f1f2.
+  const ratio = await page.evaluate(() => {
+    const rgba = (color: string) => {
+      const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      return [...ctx.getImageData(0, 0, 1, 1).data];
+    };
+    const luminance = (c: number[]) => {
+      const [r, g, b] = c.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const bar = rgba(getComputedStyle(document.querySelector("header")!).backgroundColor);
+    const alpha = bar[3] / 255;
+    const behind = [240, 241, 242].map((v, i) => v * (1 - alpha) + bar[i] * alpha);
+    const link = rgba(getComputedStyle(document.querySelector('header nav a[href="/about"]')!).color).slice(0, 3);
+    return (luminance(link) + 0.05) / (luminance(behind) + 0.05);
+  });
+  expect(ratio).toBeGreaterThanOrEqual(4.5);
+});
+
 test("the mobile menu slides in from the right and back out @mobile", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");

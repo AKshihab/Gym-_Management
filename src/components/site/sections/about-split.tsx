@@ -19,7 +19,7 @@ export function AboutSplit({ body, philosophy }: { body: string; philosophy: str
           <SmartImage src={room.src} alt={room.alt} fill sizes="(min-width: 1024px) 550px, 100vw" className="object-cover" />
           <div className="absolute bottom-[22px] left-[22px] grid size-[105px] content-center bg-red text-center text-chalk" aria-hidden>
             <span className="font-display text-4xl font-black leading-none">NF</span>
-            <span className="mt-1 text-[10px] font-bold uppercase leading-tight tracking-[2px]">
+            <span className="mt-1 text-xs font-bold uppercase leading-tight tracking-[1.5px]">
               Train
               <br />
               natural

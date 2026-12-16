@@ -11,6 +11,10 @@ export const NAV = [
   { href: "/contact", label: "Contact" },
 ] as const;
 
+/** The links in the desktop header bar. The mobile menu and the footer carry all of NAV. */
+const BAR: readonly string[] = ["/about", "/facilities", "/membership", "/trainers", "/contact"];
+export const HEADER_NAV = NAV.filter((item) => BAR.includes(item.href));
+
 export const FACILITIES: Array<{ key: FacilityKey; title: string; body: string }> = [
   {
     key: "strength",

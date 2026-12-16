@@ -5,11 +5,18 @@ import { usePathname } from "next/navigation";
 import { NAV } from "@/content/site";
 import { cn } from "@/lib/utils";
 
-export function NavLinks({ className, linkClassName, onNavigate }: { className?: string; linkClassName?: string; onNavigate?: () => void }) {
+type NavItem = { href: string; label: string };
+
+export function NavLinks({
+  items = NAV,
+  className,
+  linkClassName,
+  onNavigate,
+}: { items?: readonly NavItem[]; className?: string; linkClassName?: string; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
     <ul className={className}>
-      {NAV.map((item) => {
+      {items.map((item) => {
         const active = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(item.href + "/");
         return (
           <li key={item.href}>

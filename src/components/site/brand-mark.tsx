@@ -11,6 +11,8 @@ export function BrandMark({ size = "sm" }: { size?: "sm" | "lg" }) {
         alt=""
         width={84}
         height={84}
+        // Eager, or the copy inside the closed mobile menu would only start loading when the menu opens.
+        loading="eager"
         className={cn("shrink-0 rounded-[8px]", large ? "size-[84px]" : "size-12 lg:size-[58px]")}
       />
       <span className="flex flex-col gap-1.5 font-display uppercase leading-none">

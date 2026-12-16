@@ -23,7 +23,7 @@ export function Hero({ subtext }: { subtext: string }) {
         style={{ objectPosition: photo.position }}
       />
       <div
-        className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,var(--color-ink)_0%,transparent_35%),linear-gradient(90deg,rgba(3,9,16,.97)_0%,rgba(3,9,16,.83)_42%,rgba(3,9,16,.3)_100%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,var(--color-ink)_0%,transparent_35%),linear-gradient(90deg,rgba(3,9,16,.97)_0%,rgba(3,9,16,.83)_42%,rgba(3,9,16,.3)_100%)] max-sm:bg-[linear-gradient(0deg,var(--color-ink)_0%,transparent_60%),linear-gradient(90deg,rgba(3,9,16,.94),rgba(3,9,16,.6))]"
         aria-hidden
       />
       <Wrap className="pb-12 pt-[calc(var(--site-header)+2rem)]">

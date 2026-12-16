@@ -81,6 +81,15 @@ test("no public page scrolls sideways at phone width @mobile", async ({ page }) 
   }
 });
 
+test("no public page scrolls sideways at 360px @mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const path of PAGES) {
+    await page.goto(path);
+    const [scroll, client] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    expect(scroll, path).toBeLessThanOrEqual(client);
+  }
+});
+
 test("the mobile menu slides in from the right and back out @mobile", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");

@@ -9,7 +9,7 @@ export function Ticker() {
   return (
     <section aria-label="What we stand for" className="bg-red py-4 text-chalk">
       <Wrap>
-        <ul className="flex items-center justify-between gap-4 font-display text-sm font-bold uppercase tracking-[2px] sm:text-base">
+        <ul className="flex items-center justify-between gap-2 font-display text-[13px] font-bold uppercase tracking-[1px] sm:gap-4 sm:text-base sm:tracking-[2px]">
           {PHRASES.map((phrase, i) => (
             <Fragment key={phrase}>
               {i > 0 ? (

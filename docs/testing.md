@@ -37,6 +37,17 @@ Install the browser once with `npx playwright install chromium`. The specs:
 - `uploads.spec.ts`: a 3 MB phone photo uploads; a 6 MB one gets "Photos must be 5 MB or smaller."
 - `volume.spec.ts`: the overview chart and the monthly attendance report count every row past PostgREST's 1000-row limit
 
+### When another project is using port 3000
+
+Playwright reuses whatever answers on port 3000, so it would test the wrong site without saying so. Run this project on another port and point the tests at it:
+
+```bash
+npm run dev -- -p 3001
+E2E_BASE_URL=http://localhost:3001 npm run test:e2e
+```
+
+`npm run test:e2e` resets the local database first. Set `E2E_SKIP_RESET=1` to keep its data.
+
 ## Before a commit
 
 ```bash

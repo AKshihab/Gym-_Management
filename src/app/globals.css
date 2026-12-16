@@ -18,8 +18,10 @@
   --color-red-deep: #b0060f;
   --color-paid: #3fb950;
   --color-partial: #e3a008;
+  --color-panel: #171717;
 
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
   --radius-xs: 2px;
   --radius-panel: 6px;
@@ -32,6 +34,7 @@
 
 /* Condensed, heavy Archivo: the athletic voice of the brand. Headlines only. */
 @utility display {
+  font-family: var(--font-display);
   font-stretch: 62%;
   font-variation-settings: "wdth" 62;
   font-weight: 860;
@@ -41,6 +44,7 @@
 }
 
 @utility heading {
+  font-family: var(--font-display);
   font-stretch: 75%;
   font-variation-settings: "wdth" 75;
   font-weight: 800;
@@ -90,6 +94,34 @@
   input[type="number"]::-webkit-inner-spin-button,
   input[type="number"]::-webkit-outer-spin-button {
     opacity: 0.4;
+  }
+}
+
+/*
+  The public website's own palette and type. Admin, portal and login keep the root tokens above.
+  Background, colour and font are set again here because body has already resolved its own.
+*/
+.site {
+  --color-ink: #090d13;
+  --color-coal: #0d131b;
+  --color-panel: #121a23;
+  --color-iron: #222a33;
+  --color-steel: #5b636c;
+  --color-chalk: #f5f6f7;
+  --color-ash: #c3cbd3;
+  --color-smoke: #9ba6b2;
+  --color-red-bright: #ff303a;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --site-header: 74px;
+  background: var(--color-ink);
+  color: var(--color-ash);
+  font-family: var(--font-sans);
+}
+
+@media (min-width: 1024px) {
+  .site {
+    --site-header: 88px;
   }
 }
 
@@ -244,6 +276,10 @@
 
 @media print {
   body {
+    background: #fff;
+    color: #000;
+  }
+  .site {
     background: #fff;
     color: #000;
   }

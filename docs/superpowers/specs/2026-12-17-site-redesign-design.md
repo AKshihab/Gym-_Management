@@ -37,7 +37,7 @@ This replaces the visual parts of `docs/spec/brief.md` (colours, home hero butto
 | # | Section | Content |
 | --- | --- | --- |
 | 1 | Hero | Eyebrow "Natural Fitness Gym"; "Build your body. / **Transform** your life."; admin hero text; buttons "Explore Membership" and "Discover Our Gym"; "Train hard. Stay natural." proof line |
-| 2 | Red strip | Move with purpose ✳ Train with confidence ✳ Stay natural ✳ Grow together. It does not scroll |
+| 2 | Red strip | Move with purpose ✳ Train with confidence ✳ Stay natural ✳ Grow together. It moves left in a continuous loop, pauses under the pointer, and stands still with reduced motion |
 | 3 | About | Photo with red "NF Train natural" stamp; "More than a gym. / **A place to grow.**"; admin text; three values |
 | 4 | Facilities | "Room to **get stronger.**"; three numbered cards; link to all six |
 | 5 | Membership | "Membership **options.**"; plans and prices from the admin |

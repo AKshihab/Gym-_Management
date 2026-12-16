@@ -1,28 +1,32 @@
 import { Asterisk } from "lucide-react";
 import { Fragment } from "react";
-import { cn } from "@/lib/utils";
-import { Wrap } from "./section";
 
 const PHRASES = ["Move with purpose", "Train with confidence", "Stay natural", "Grow together"];
 
-/** Static red strip under the hero. Phones show the first two phrases. */
+/** Red strip under the hero. Two identical lists slide left together, so the loop has no seam. */
 export function Ticker() {
   return (
-    <section aria-label="What we stand for" className="bg-red py-4 text-white">
-      <Wrap>
-        <ul className="flex items-center justify-between gap-2 font-display text-[13px] font-bold uppercase tracking-[1px] md:gap-4 md:text-base md:tracking-[2px]">
-          {PHRASES.map((phrase, i) => (
-            <Fragment key={phrase}>
-              {i > 0 ? (
-                <li aria-hidden className={cn(i > 1 && "hidden md:block")}>
-                  <Asterisk className="size-4" />
-                </li>
-              ) : null}
-              <li className={cn("whitespace-nowrap", i > 1 && "hidden md:block")}>{phrase}</li>
-            </Fragment>
-          ))}
-        </ul>
-      </Wrap>
+    <section
+      aria-label="What we stand for"
+      className="ticker flex overflow-hidden bg-red py-4 font-display text-[13px] font-bold uppercase tracking-[1px] text-white md:text-base md:tracking-[2px]"
+    >
+      <Phrases />
+      <Phrases copy />
     </section>
+  );
+}
+
+function Phrases({ copy = false }: { copy?: boolean }) {
+  return (
+    <ul aria-hidden={copy || undefined} className="ticker-run">
+      {PHRASES.map((phrase) => (
+        <Fragment key={phrase}>
+          <li className="whitespace-nowrap">{phrase}</li>
+          <li aria-hidden>
+            <Asterisk className="size-4" />
+          </li>
+        </Fragment>
+      ))}
+    </ul>
   );
 }

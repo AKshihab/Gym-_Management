@@ -178,6 +178,49 @@
 }
 
 /*
+  Red strip: each list is at least as wide as the strip and slides left by its own width, so the
+  second copy lands exactly where the first began. Reduced motion and print get one still, wrapped list.
+*/
+@keyframes ticker {
+  to { transform: translateX(-100%); }
+}
+
+.ticker-run {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  padding-inline: 1.25rem;
+}
+
+.ticker-run + .ticker-run {
+  display: none;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .ticker-run,
+  .ticker-run + .ticker-run {
+    display: flex;
+    flex: none;
+    flex-wrap: nowrap;
+    justify-content: space-around;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    min-width: 100%;
+    /* Half the gap on each side keeps the spacing even where the two lists meet. */
+    padding-inline: calc(clamp(1.5rem, 4vw, 4rem) / 2);
+    animation: ticker 28s linear infinite;
+  }
+
+  @media (hover: hover) {
+    .ticker:hover .ticker-run {
+      animation-play-state: paused;
+    }
+  }
+}
+
+/*
   Scroll reveals: section titles rise out of their own mask and editorial photos wipe open,
   tied to scroll position. The mask below is static; only the gated block moves anything,
   so browsers without scroll-driven animations, reduced motion and print get the finished page.

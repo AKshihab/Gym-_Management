@@ -158,6 +158,52 @@ test("red buttons and labels keep readable text, also on hover", async ({ page }
   expect(await contrast('section[aria-label="What we stand for"]')).toBeGreaterThanOrEqual(4.5);
 });
 
+const STRIP = 'section[aria-label="What we stand for"]';
+
+test("the red strip moves left in a loop without gaps", async ({ page }) => {
+  for (const width of [390, 1280, 2560]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const left = () => page.locator(`${STRIP} ul`).first().evaluate((el) => el.getBoundingClientRect().left);
+    const start = await left();
+    await expect.poll(left, { message: `${width}px` }).toBeLessThan(start - 5);
+    // At the very end of a pass the second copy must still cover the whole strip.
+    const copy = await page.locator(`${STRIP} ul`).evaluateAll((lists) => {
+      for (const list of lists) {
+        const [run] = list.getAnimations();
+        run.pause();
+        run.currentTime = Number(run.effect!.getComputedTiming().duration) - 1;
+      }
+      const { left, right } = lists[1].getBoundingClientRect();
+      return { left, right };
+    });
+    expect(copy.left, `${width}px`).toBeLessThanOrEqual(1);
+    expect(copy.right, `${width}px`).toBeGreaterThanOrEqual(width - 20);
+  }
+});
+
+test("the red strip pauses under the pointer", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(STRIP).hover();
+  const state = await page.locator(`${STRIP} ul`).first().evaluate((el) => getComputedStyle(el).animationPlayState);
+  expect(state).toBe("paused");
+});
+
+test("with reduced motion the red strip stands still and shows every phrase", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    expect((await anim(page, `${STRIP} ul`)).name).toBe("none");
+    await expect(page.locator(`${STRIP} ul`).nth(1)).toBeHidden();
+    for (const phrase of ["Move with purpose", "Train with confidence", "Stay natural", "Grow together"]) {
+      const box = await page.locator(`${STRIP} ul`).first().getByText(phrase).boundingBox();
+      expect(box!.x, phrase).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width, phrase).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
 test("the new theme stays on the public site", async ({ page }) => {
   const look = (selector: string) =>
     page.locator(selector).first().evaluate((el) => {

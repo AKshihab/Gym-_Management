@@ -44,7 +44,7 @@ export function ContactForm({ defaultMessage = "" }: { defaultMessage?: string }
       <Field label="Message" htmlFor="message" error={errors?.message} required>
         <Textarea id="message" name="message" rows={5} defaultValue={defaultMessage} required aria-invalid={Boolean(errors?.message)} aria-describedby={describe("message")} />
       </Field>
-      <Button type="submit" size="lg" disabled={pending} className="self-start">
+      <Button type="submit" size="lg" disabled={pending} className="self-start text-white hover:bg-red-deep">
         {pending ? "Sending…" : "Send message"}
       </Button>
     </form>

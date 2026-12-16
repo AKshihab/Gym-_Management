@@ -9,13 +9,20 @@ function perMonth(plan: PublicPlan) {
   return plan.duration_months > 1 ? `${formatBDT(Math.round(Number(plan.price) / plan.duration_months))} a month` : "Billed monthly";
 }
 
+/** One or two plans sit centred; more fill the row. */
+function columns(count: number) {
+  if (count === 1) return "mx-auto max-w-sm";
+  if (count === 2) return "mx-auto max-w-3xl sm:grid-cols-2";
+  return count === 3 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4";
+}
+
 /** Side-by-side comparison of the active plans. The featured plan has a red edge and tag. */
 export function PlansTable({ plans }: { plans: PublicPlan[] }) {
   if (plans.length === 0) {
     return <p className="border border-iron px-6 py-10 text-ash">Membership plans will be listed here soon.</p>;
   }
   return (
-    <ul className={cn("grid gap-3.5 sm:grid-cols-2", plans.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
+    <ul className={cn("grid gap-3.5", columns(plans.length))}>
       {plans.map((plan) => (
         <li
           key={plan.id}
@@ -26,7 +33,7 @@ export function PlansTable({ plans }: { plans: PublicPlan[] }) {
           aria-label={`${plan.name} plan`}
         >
           {plan.is_featured ? (
-            <span className="absolute -top-px right-[18px] bg-red px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-chalk">Recommended</span>
+            <span className="absolute -top-px right-[18px] bg-red px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-white">Recommended</span>
           ) : null}
           <h3 className="mt-2 font-display text-lg font-bold uppercase leading-tight tracking-[1.5px] text-ash">{plan.name}</h3>
           <p className="mt-4 font-display text-[40px] font-extrabold leading-none tabular-nums text-chalk">{formatBDT(plan.price)}</p>

@@ -48,4 +48,13 @@ describe("PlansTable", () => {
     expect(screen.queryByText("Recommended")).toBeNull();
     expect(screen.getAllByRole("link", { name: /join now/i })).toHaveLength(3);
   });
+  it("centres one or two plans instead of leaving empty columns", () => {
+    const { rerender } = render(<PlansTable plans={[plan({})]} />);
+    const grid = () => screen.getAllByRole("list")[0];
+    expect(grid()).toHaveClass("mx-auto");
+    expect(grid().className).not.toMatch(/grid-cols/);
+    rerender(<PlansTable plans={[plan({ id: "a" }), plan({ id: "b" })]} />);
+    expect(grid()).toHaveClass("mx-auto", "sm:grid-cols-2");
+    expect(grid().className).not.toMatch(/lg:grid-cols/);
+  });
 });

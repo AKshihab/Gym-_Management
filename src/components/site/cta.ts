@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 const variants = {
-  red: "bg-red text-chalk shadow-[0_8px_25px_rgba(229,9,20,0.18)] hover:bg-red-bright",
+  red: "bg-red text-white shadow-[0_8px_25px_rgba(229,9,20,0.18)] hover:bg-red-deep",
   outline: "border border-white/35 bg-white/[0.02] text-chalk hover:border-chalk hover:bg-white/10",
 };
 

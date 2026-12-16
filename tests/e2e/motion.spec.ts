@@ -135,6 +135,47 @@ test("header links stay readable over the light section", async ({ page }) => {
   expect(ratio).toBeGreaterThanOrEqual(4.5);
 });
 
+test("red buttons and labels keep readable text, also on hover", async ({ page }) => {
+  await page.goto("/");
+  await page.addStyleTag({ content: "* { transition: none !important; }" });
+  const contrast = (selector: string) =>
+    page.locator(selector).first().evaluate((el) => {
+      const luminance = (color: string) => {
+        const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const style = getComputedStyle(el);
+      const [a, b] = [luminance(style.color), luminance(style.backgroundColor)].sort((x, y) => y - x);
+      return (a + 0.05) / (b + 0.05);
+    });
+  const button = 'header div > div > a[href="/contact"].bg-red:not(dialog *)';
+  expect(await contrast(button)).toBeGreaterThanOrEqual(4.5);
+  await page.locator(button).hover();
+  expect(await contrast(button)).toBeGreaterThanOrEqual(4.5);
+  expect(await contrast('section[aria-label="What we stand for"]')).toBeGreaterThanOrEqual(4.5);
+});
+
+test("the new theme stays on the public site", async ({ page }) => {
+  const look = (selector: string) =>
+    page.locator(selector).first().evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { ink: s.getPropertyValue("--color-ink").trim(), font: s.fontFamily };
+    });
+  await page.goto("/");
+  const site = await look("main");
+  expect(site.ink).toBe("#090d13");
+  expect(site.font).toContain("DM Sans");
+  for (const path of ["/login", "/portal/login"]) {
+    await page.goto(path);
+    const login = await look("main");
+    expect(login.ink, path).toBe("#0b0b0b");
+    expect(login.font, path).toContain("Archivo");
+  }
+});
+
 test("the mobile menu slides in from the right and back out @mobile", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");

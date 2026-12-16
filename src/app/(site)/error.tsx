@@ -10,7 +10,7 @@ export default function SiteError({ retry }: { error: Error & { digest?: string 
         <h1 className="display text-6xl sm:text-8xl">This page didn&apos;t load</h1>
         <p className="mt-5 max-w-xl text-lg">We couldn&apos;t reach the gym&apos;s data just now. Check your connection, then try again.</p>
         <div className="mt-8">
-          <Button size="lg" onClick={() => retry()}>
+          <Button size="lg" className="text-white hover:bg-red-deep" onClick={() => retry()}>
             Try again
           </Button>
         </div>

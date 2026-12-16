@@ -56,6 +56,19 @@
   max-width: 64ch;
 }
 
+/* Dark wash over the hero and page-header photos: strongest behind the text, fading into the page below. */
+@utility photo-shade {
+  background-image:
+    linear-gradient(0deg, var(--color-ink), transparent 60%),
+    linear-gradient(90deg, rgba(3, 9, 16, 0.94), rgba(3, 9, 16, 0.6));
+
+  @media (min-width: 640px) {
+    background-image:
+      linear-gradient(0deg, var(--color-ink), transparent 35%),
+      linear-gradient(90deg, rgba(3, 9, 16, 0.97), rgba(3, 9, 16, 0.83) 42%, rgba(3, 9, 16, 0.3));
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;

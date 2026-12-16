@@ -33,4 +33,16 @@ describe("SiteFooter", () => {
     expect(screen.getByRole("link", { name: "Admin login" })).toHaveAttribute("href", "/login");
     expect(screen.getByRole("link", { name: "Member login" })).toHaveAttribute("href", "/portal/login");
   });
+
+  it("offers the contact form when no contact details are saved", () => {
+    const empty = { ...fixtureSettings, phone: "", address: "", email: "", opening_hours: "", facebook_url: null, contact_is_sample: true };
+    render(<SiteFooter settings={empty} year={2026} />);
+    expect(screen.getByRole("link", { name: "Send us a message" })).toHaveAttribute("href", "/contact");
+    expect(screen.queryByText(/Sample contact details/)).toBeNull();
+  });
+
+  it("does not add the message link when details exist", () => {
+    render(<SiteFooter settings={fixtureSettings} year={2026} />);
+    expect(screen.queryByRole("link", { name: "Send us a message" })).toBeNull();
+  });
 });

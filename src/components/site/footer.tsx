@@ -25,6 +25,8 @@ export function SiteFooter({ settings, year }: { settings: SiteSettings; year: n
     { label: "YouTube", href: settings.youtube_url },
   ].filter((s): s is { label: string; href: string } => Boolean(s.href));
 
+  const hasContact = Boolean(settings.phone || settings.address || settings.email || settings.opening_hours || socials.length);
+
   return (
     <footer className="border-t border-white/10 bg-ink pt-16">
       <Wrap className="grid gap-12 pb-12 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr]">
@@ -35,6 +37,11 @@ export function SiteFooter({ settings, year }: { settings: SiteSettings; year: n
         <div>
           <h2 className="font-display text-lg font-bold uppercase tracking-wide">Get in touch</h2>
           <address className="mt-5 flex flex-col gap-3 text-sm not-italic text-ash">
+            {!hasContact ? (
+              <Link href="/contact" className="hover:text-chalk">
+                Send us a message
+              </Link>
+            ) : null}
             {settings.phone ? (
               <ContactRow icon={Phone}>
                 <a href={`tel:${settings.phone}`} className="hover:text-chalk">
@@ -63,7 +70,7 @@ export function SiteFooter({ settings, year }: { settings: SiteSettings; year: n
               </ContactRow>
             ) : null}
           </address>
-          {settings.contact_is_sample ? <p className="mt-4 text-xs text-smoke">Sample contact details, to be replaced by the gym.</p> : null}
+          {hasContact && settings.contact_is_sample ? <p className="mt-4 text-xs text-smoke">Sample contact details, to be replaced by the gym.</p> : null}
         </div>
         <nav aria-label="Footer">
           <h2 className="font-display text-lg font-bold uppercase tracking-wide">Quick links</h2>

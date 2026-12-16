@@ -1,23 +1,51 @@
-import Link from "next/link";
+import { Award, HeartPulse, ShieldCheck } from "lucide-react";
 import { images } from "@/content/images";
+import { Accent, Eyebrow, UnderLink } from "../accents";
 import { SmartImage } from "../smart-image";
 import { SectionTitle, Wrap } from "./section";
+
+const VALUES = [
+  { icon: ShieldCheck, title: "Supportive", note: "People-first training" },
+  { icon: Award, title: "Purposeful", note: "Progress at your pace" },
+  { icon: HeartPulse, title: "Balanced", note: "Healthy habits for life" },
+];
 
 export function AboutSplit({ body, philosophy }: { body: string; philosophy: string }) {
   const [room] = images.about;
   return (
-    <section aria-labelledby="about-title" className="py-20 sm:py-28">
-      <Wrap className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-        <div className="reveal-wipe relative aspect-[4/3] overflow-hidden bg-coal">
-          <SmartImage src={room.src} alt={room.alt} fill sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover" />
+    <section aria-labelledby="about-title" className="py-20 lg:py-28">
+      <Wrap className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+        <div className="reveal-wipe relative h-[380px] overflow-hidden bg-coal lg:h-[530px]">
+          <SmartImage src={room.src} alt={room.alt} fill sizes="(min-width: 1024px) 550px, 100vw" className="object-cover" />
+          <div className="absolute bottom-[22px] left-[22px] grid size-[105px] content-center bg-red text-center text-chalk" aria-hidden>
+            <span className="font-display text-4xl font-black leading-none">NF</span>
+            <span className="mt-1 text-[10px] font-bold uppercase leading-tight tracking-[2px]">
+              Train
+              <br />
+              natural
+            </span>
+          </div>
         </div>
-        <div className="max-w-xl">
-          <SectionTitle id="about-title">A gym for people who train clean</SectionTitle>
-          {body ? <p className="mt-6 text-lg">{body}</p> : null}
-          {philosophy ? <p className="mt-4 text-smoke">{philosophy}</p> : null}
-          <Link href="/about" className="mt-8 inline-block font-semibold text-chalk underline decoration-red decoration-2 underline-offset-8 hover:decoration-chalk">
+        <div>
+          <Eyebrow>Who we are</Eyebrow>
+          <SectionTitle id="about-title" className="mt-5">
+            More than a gym. <br />
+            <Accent>A place to grow.</Accent>
+          </SectionTitle>
+          {body ? <p className="mt-6 text-base leading-relaxed text-chalk">{body}</p> : null}
+          {philosophy ? <p className="mt-4 text-sm leading-relaxed text-ash">{philosophy}</p> : null}
+          <UnderLink href="/about" className="mt-7">
             Read our story
-          </Link>
+          </UnderLink>
+          <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-6 border-t border-white/10 pt-6">
+            {VALUES.map(({ icon: Icon, title, note }) => (
+              <li key={title}>
+                <Icon className="size-5 text-red" aria-hidden />
+                <p className="mt-2 text-sm font-bold text-chalk">{title}</p>
+                <p className="text-xs text-smoke">{note}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </Wrap>
     </section>

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { images } from "@/content/images";
 import { FACILITIES } from "@/content/site";
 import { cn } from "@/lib/utils";
@@ -15,21 +14,15 @@ const SHAPES = [
   "md:col-span-2",
 ];
 
-export function FacilitiesMosaic({ withLink = true }: { withLink?: boolean }) {
+/** All six areas, for /facilities. The page header already shows the title. */
+export function FacilitiesMosaic() {
   return (
     <section aria-labelledby="facilities-title" className="py-20 sm:py-28">
       <Wrap>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <SectionTitle id="facilities-title" className={withLink ? undefined : "sr-only"}>
-            Facilities
-          </SectionTitle>
-          {withLink ? (
-            <Link href="/facilities" className="font-semibold text-chalk underline decoration-red decoration-2 underline-offset-8 hover:decoration-chalk">
-              See every area
-            </Link>
-          ) : null}
-        </div>
-        <ul className={cn(withLink ? "mt-10" : "mt-0", "grid auto-rows-[220px] gap-2 md:grid-cols-4 md:auto-rows-[240px]")}>
+        <SectionTitle id="facilities-title" className="sr-only">
+          Facilities
+        </SectionTitle>
+        <ul className="grid auto-rows-[220px] gap-2 md:auto-rows-[240px] md:grid-cols-4">
           {FACILITIES.map((f, i) => {
             const photo = images.facilities[f.key];
             return (

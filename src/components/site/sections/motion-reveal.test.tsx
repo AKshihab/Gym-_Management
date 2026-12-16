@@ -1,9 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { FACILITIES } from "@/content/site";
+import { FACILITIES, WHY_US } from "@/content/site";
 import { AboutSplit } from "./about-split";
+import { FacilityCards } from "./facility-cards";
 import { FacilitiesMosaic } from "./facilities-mosaic";
 import { SectionTitle } from "./section";
+import { WhyCards } from "./why-cards";
 import { WhyUs } from "./why-us";
 
 describe("scroll reveal wiring", () => {
@@ -36,5 +38,18 @@ describe("scroll reveal wiring", () => {
   it("every facilities tile wipes open", () => {
     const { container } = render(<FacilitiesMosaic />);
     expect(container.querySelectorAll(".reveal-wipe")).toHaveLength(FACILITIES.length);
+  });
+
+  it("home shows three numbered facility cards and a way to the rest", () => {
+    const { container } = render(<FacilityCards />);
+    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Strength Training", "Cardio Zone", "Free Weights"]);
+    expect(container.querySelectorAll(".reveal-wipe")).toHaveLength(3);
+    expect(screen.getByRole("link", { name: "See every area" })).toHaveAttribute("href", "/facilities");
+  });
+
+  it("why-us fills its grid with every reason", () => {
+    render(<WhyCards />);
+    expect(screen.getByRole("heading", { level: 2, name: "Consistency is your superpower." })).toHaveAttribute("id", "why-title");
+    for (const r of WHY_US) expect(screen.getByText(r.title)).toBeInTheDocument();
   });
 });

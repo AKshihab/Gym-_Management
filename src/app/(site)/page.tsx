@@ -1,6 +1,6 @@
 import { AboutSplit } from "@/components/site/sections/about-split";
 import { ContactStrip } from "@/components/site/sections/contact-strip";
-import { FacilitiesMosaic } from "@/components/site/sections/facilities-mosaic";
+import { FacilityCards } from "@/components/site/sections/facility-cards";
 import { GalleryStrip } from "@/components/site/sections/gallery-strip";
 import { Hero } from "@/components/site/sections/hero";
 import { PlansTable } from "@/components/site/sections/plans-table";
@@ -9,7 +9,7 @@ import { SectionTitle, Wrap } from "@/components/site/sections/section";
 import { TestimonialsBand } from "@/components/site/sections/testimonials-band";
 import { Ticker } from "@/components/site/sections/ticker";
 import { TrainersRow } from "@/components/site/sections/trainers-row";
-import { WhyUs } from "@/components/site/sections/why-us";
+import { WhyCards } from "@/components/site/sections/why-cards";
 import { getActivePlans, getGallery, getPublicPrograms, getPublicTrainers, getSiteSettings, getTestimonials } from "@/lib/data/public";
 import { formatBDT } from "@/lib/format";
 import Link from "next/link";
@@ -29,8 +29,7 @@ export default async function HomePage() {
       <Hero subtext={settings.hero_subtext} />
       <Ticker />
       <AboutSplit body={settings.about_body} philosophy={settings.philosophy} />
-      <WhyUs />
-      <FacilitiesMosaic />
+      <FacilityCards />
       <section aria-labelledby="plans-title" className="bg-coal py-20 sm:py-28">
         <Wrap>
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -52,6 +51,7 @@ export default async function HomePage() {
       <GalleryStrip photos={gallery} />
       <TestimonialsBand testimonials={testimonials} />
       <ContactStrip settings={settings} />
+      <WhyCards />
     </>
   );
 }

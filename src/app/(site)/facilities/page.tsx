@@ -12,7 +12,7 @@ export default function FacilitiesPage() {
   return (
     <>
       <PageHeader title="Facilities" intro="Everything you need to train properly, laid out so you are never waiting long for a rack or a pair of dumbbells." image={images.facilities.strength} />
-      <FacilitiesMosaic withLink={false} />
+      <FacilitiesMosaic />
     </>
   );
 }

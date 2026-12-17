@@ -20,7 +20,7 @@ const fallback = img("/images/site/fallback.webp", "Weight plate standing on a q
 
 export const images = {
   hero: {
-    src: "/images/site/hero.webp",
+    src: "/images/site/hero-dumbbells.webp",
     alt: "Rows of dumbbells on racks beside a member training in a bright gym",
     width: 2400,
     height: 1350,

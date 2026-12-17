@@ -5,7 +5,7 @@ Regenerate with `node scripts/fetch-images.mjs` after editing `scripts/image-sou
 
 | File | Shows | Photographer | Source |
 |---|---|---|---|
-| `/images/site/hero.webp` | Rows of dumbbells on racks beside a member training in a bright gym | Danielle Cerullo | [Unsplash](https://unsplash.com/photos/CQfNt66ttZM) |
+| `/images/site/hero-dumbbells.webp` | Rows of dumbbells on racks beside a member training in a bright gym | Danielle Cerullo | [Unsplash](https://unsplash.com/photos/CQfNt66ttZM) |
 | `/images/site/og.jpg` | Loaded barbell resting on a misty gym floor beside tall windows | Tima Miroshnichenko | [Pexels](https://www.pexels.com/photo/6389516/) |
 | `/images/site/about-room.webp` | Open training room with rings, ropes and plyo boxes in soft window light | Tima Miroshnichenko | [Pexels](https://www.pexels.com/photo/6390225/) |
 | `/images/site/about-coaching.webp` | Coach and member reviewing a training plan on a clipboard | Vitaly Gariev | [Pexels](https://www.pexels.com/photo/39219680/) |

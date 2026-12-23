@@ -210,7 +210,7 @@
     min-width: 100%;
     /* Half the gap on each side keeps the spacing even where the two lists meet. */
     padding-inline: calc(clamp(1.5rem, 4vw, 4rem) / 2);
-    animation: ticker 28s linear infinite;
+    animation: ticker 10s linear infinite;
   }
 
   @media (hover: hover) {

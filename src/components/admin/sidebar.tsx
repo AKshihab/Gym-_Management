@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { House, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
@@ -47,11 +47,28 @@ function Brand() {
   );
 }
 
+/** Takes staff from the dashboard back to the public site. */
+function HomeLink() {
+  return (
+    <Link
+      href="/"
+      aria-label="Go to website"
+      title="Go to website"
+      className="grid size-10 shrink-0 place-items-center rounded-xs text-ash transition-colors hover:bg-iron/60 hover:text-chalk"
+    >
+      <House className="size-5" aria-hidden />
+    </Link>
+  );
+}
+
 /** Fixed sidebar on wide screens; a drawer below 1024px. */
 export function Sidebar({ role }: { role: AppRole }) {
   return (
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r border-iron bg-coal px-3 py-5 lg:flex">
-      <Brand />
+      <div className="flex items-center justify-between">
+        <Brand />
+        <HomeLink />
+      </div>
       <nav aria-label="Dashboard" className="flex-1 overflow-y-auto">
         <NavList role={role} />
       </nav>
@@ -76,9 +93,12 @@ export function SidebarDrawer({ role }: { role: AppRole }) {
         <div className="flex h-full flex-col gap-6 px-3 py-4">
           <div className="flex items-center justify-between">
             <Brand />
-            <button type="button" className="grid size-10 place-items-center" aria-label="Close menu" onClick={close}>
-              <X className="size-5" />
-            </button>
+            <div className="flex items-center">
+              <HomeLink />
+              <button type="button" className="grid size-10 place-items-center" aria-label="Close menu" onClick={close}>
+                <X className="size-5" />
+              </button>
+            </div>
           </div>
           <nav aria-label="Dashboard" className="flex-1 overflow-y-auto">
             <NavList role={role} onNavigate={close} />

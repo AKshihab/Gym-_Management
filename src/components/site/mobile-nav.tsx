@@ -1,15 +1,30 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { ClipboardList, Dumbbell, House, IdCard, Images, Info, Menu, Phone, Users, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useRef } from "react";
+import { NAV } from "@/content/site";
+import { cn } from "@/lib/utils";
 import { BrandMark } from "./brand-mark";
 import { ctaVariants } from "./cta";
-import { NavLinks } from "./nav-links";
+import { isActivePath } from "./nav-links";
+
+const MENU_ICONS: Record<(typeof NAV)[number]["href"], LucideIcon> = {
+  "/": House,
+  "/about": Info,
+  "/facilities": Dumbbell,
+  "/membership": IdCard,
+  "/trainers": Users,
+  "/programs": ClipboardList,
+  "/gallery": Images,
+  "/contact": Phone,
+};
 
 /** Full-screen native dialog. Escape closes it natively; following a link closes it too. */
 export function MobileNav() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const pathname = usePathname();
   const close = () => dialog.current?.close();
   return (
     <>
@@ -34,11 +49,31 @@ export function MobileNav() {
               <X className="size-6" />
             </button>
           </div>
-          <NavLinks
-            className="my-7 flex flex-col gap-1"
-            linkClassName="display block py-1 text-[2.75rem] text-ash"
-            onNavigate={close}
-          />
+          <nav aria-label="Site">
+            <ul className="my-7 flex flex-col gap-0.5">
+              {NAV.map(({ href, label }) => {
+                const active = isActivePath(pathname, href);
+                const Icon = MENU_ICONS[href];
+                return (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      onClick={close}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "relative flex h-12 items-center gap-3 rounded-xs px-3 text-base transition-colors",
+                        active ? "bg-iron text-chalk" : "text-ash hover:bg-iron/60 hover:text-chalk",
+                      )}
+                    >
+                      {active ? <span className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-red" aria-hidden /> : null}
+                      <Icon className="size-5 shrink-0" aria-hidden />
+                      {label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
           <div className="mt-auto flex flex-col gap-3">
             <Link href="/contact" onClick={close} className={ctaVariants()}>
               Join Now

@@ -7,6 +7,11 @@ import { cn } from "@/lib/utils";
 
 type NavItem = { href: string; label: string };
 
+/** Home matches only itself; every other link also covers its sub-pages. */
+export function isActivePath(pathname: string, href: string): boolean {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+}
+
 export function NavLinks({
   items = NAV,
   className,
@@ -17,7 +22,7 @@ export function NavLinks({
   return (
     <ul className={className}>
       {items.map((item) => {
-        const active = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(item.href + "/");
+        const active = isActivePath(pathname, item.href);
         return (
           <li key={item.href}>
             <Link

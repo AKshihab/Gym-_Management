@@ -103,7 +103,7 @@ export async function uploadGalleryImage(_prev: ActionResult, form: FormData): P
   const supabase = await createClient();
   const { error } = await supabase.from("gallery_images").insert({ id, ...parsed.data, image_url: up.url });
   if (error) {
-    await removePublicImage(up.url);
+    await removePublicImage(up.url, "gallery");
     return { ok: false, error: dbErrorMessage(error) };
   }
   await logActivity("gallery.uploaded", { type: "gallery_image", id }, { category: parsed.data.category });
@@ -150,7 +150,7 @@ export async function deleteGalleryImage(id: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("gallery_images").delete().eq("id", id).select("image_url").maybeSingle();
   if (error) return { ok: false, error: dbErrorMessage(error) };
-  await removePublicImage(data?.image_url);
+  await removePublicImage(data?.image_url, "gallery");
   await logActivity("gallery.deleted", { type: "gallery_image", id });
   touchGallery();
   return { ok: true, message: "Photo deleted." };

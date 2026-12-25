@@ -52,7 +52,7 @@ export async function saveExercise(id: string | null, _prev: ActionResult, form:
     const up = await uploadPublicImage("exercises", result.data.id, image);
     if (!up.ok) return { ok: false, error: up.error, fieldErrors: { image: up.error } };
     await supabase.from("exercises").update({ image_url: up.url }).eq("id", result.data.id);
-    await removePublicImage(result.data.image_url);
+    await removePublicImage(result.data.image_url, "exercises");
   }
   await logActivity(id ? "exercise.updated" : "exercise.created", { type: "exercise", id: result.data.id }, { name: parsed.data.name });
   revalidatePath("/admin/workouts/exercises");
@@ -69,7 +69,7 @@ export async function deleteExercise(id: string): Promise<ActionResult> {
   const { data: ex } = await supabase.from("exercises").select("name, image_url").eq("id", id).maybeSingle();
   const { error } = await supabase.from("exercises").delete().eq("id", id);
   if (error) return { ok: false, error: error.code === "23503" ? "This exercise is in a plan. Remove it from the plan first." : dbErrorMessage(error) };
-  await removePublicImage(ex?.image_url);
+  await removePublicImage(ex?.image_url, "exercises");
   await logActivity("exercise.deleted", { type: "exercise", id }, { name: ex?.name });
   revalidatePath("/admin/workouts/exercises");
   return { ok: true, message: "Exercise deleted." };
@@ -98,7 +98,7 @@ export async function saveWorkoutPlan(id: string | null, _prev: ActionResult, fo
     const up = await uploadPublicImage("programs", result.data.id, image);
     if (!up.ok) return { ok: false, error: up.error, fieldErrors: { image: up.error } };
     await supabase.from("workout_plans").update({ image_url: up.url }).eq("id", result.data.id);
-    await removePublicImage(result.data.image_url);
+    await removePublicImage(result.data.image_url, "programs");
   }
   await logActivity(id ? "workout_plan.updated" : "workout_plan.created", { type: "workout_plan", id: result.data.id }, { name: row.name, is_public: isPublic });
   touchPlan(result.data.id);
@@ -114,7 +114,7 @@ export async function deleteWorkoutPlan(id: string): Promise<ActionResult> {
   const { data: p } = await supabase.from("workout_plans").select("name, image_url").eq("id", id).maybeSingle();
   const { error } = await supabase.from("workout_plans").delete().eq("id", id);
   if (error) return { ok: false, error: dbErrorMessage(error) };
-  await removePublicImage(p?.image_url);
+  await removePublicImage(p?.image_url, "programs");
   await logActivity("workout_plan.deleted", { type: "workout_plan", id }, { name: p?.name });
   touchPlan();
   redirect("/admin/workouts/plans");

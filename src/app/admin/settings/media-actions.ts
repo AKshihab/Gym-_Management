@@ -52,10 +52,10 @@ export async function saveSitePhoto(slot: string, _prev: ActionResult, form: For
   if (!up.ok) return { ok: false, error: up.error, fieldErrors: { image: up.error } };
   const { error } = await supabase.from("site_media").upsert({ slot, image_url: up.url, alt: parsed.data.alt, updated_by: session.userId });
   if (error) {
-    await removePublicImage(up.url);
+    await removePublicImage(up.url, "site");
     return { ok: false, error: dbErrorMessage(error) };
   }
-  await removePublicImage(oldUrl);
+  await removePublicImage(oldUrl, "site");
   await logActivity("site_photo.updated", { type: "site_media", id: slot });
   touch();
   return { ok: true, message: "Photo updated. It is live on the website." };
@@ -74,7 +74,7 @@ export async function resetSitePhoto(slot: string): Promise<ActionResult> {
       ? await supabase.from("site_media").update({ image_url: null, alt: null, updated_by: session.userId }).eq("slot", slot)
       : await supabase.from("site_media").delete().eq("slot", slot);
     if (error) return { ok: false, error: dbErrorMessage(error) };
-    await removePublicImage(current.data.image_url);
+    await removePublicImage(current.data.image_url, "site");
   }
   await logActivity("site_photo.reset", { type: "site_media", id: slot });
   touch();
@@ -109,10 +109,10 @@ export async function saveHeroVideo(path: string): Promise<ActionResult> {
   if (current.error) return { ok: false, error: dbErrorMessage(current.error) };
   const { error } = await supabase.from("site_media").upsert({ slot: "hero", video_url: url, updated_by: session.userId });
   if (error) {
-    await removePublicImage(url);
+    await removePublicImage(url, "site");
     return { ok: false, error: dbErrorMessage(error) };
   }
-  await removePublicImage(current.data?.video_url);
+  await removePublicImage(current.data?.video_url, "site");
   await logActivity("site_video.updated", { type: "site_media", id: "hero" });
   touch();
   return { ok: true, message: "Video added to the banner." };
@@ -129,7 +129,7 @@ export async function removeHeroVideo(): Promise<ActionResult> {
       ? await supabase.from("site_media").update({ video_url: null, updated_by: session.userId }).eq("slot", "hero")
       : await supabase.from("site_media").delete().eq("slot", "hero");
     if (error) return { ok: false, error: dbErrorMessage(error) };
-    await removePublicImage(current.data.video_url);
+    await removePublicImage(current.data.video_url, "site");
   }
   await logActivity("site_video.removed", { type: "site_media", id: "hero" });
   touch();

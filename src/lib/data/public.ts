@@ -30,13 +30,15 @@ function fail(what: string, error: { message: string }): never {
 export async function getSiteImages(): Promise<SiteImages> {
   "use cache";
   cacheTag(TAGS.media);
-  cacheLife("hours");
   const { data, error } = await createPublicClient().from("site_media").select("slot, image_url, alt, video_url");
   if (error) {
-    // A broken photo table must not take the public pages down: show the bundled photos.
+    // A broken photo table must not take the public pages down: show the bundled photos,
+    // and try again soon so a short outage doesn't hide the admin's photos for an hour.
+    cacheLife("minutes");
     console.error(`Could not load site photos: ${error.message}`);
     return resolveSiteImages([]);
   }
+  cacheLife("hours");
   return resolveSiteImages(data);
 }
 

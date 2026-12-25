@@ -2,8 +2,11 @@
 
 import { useEffect, useState } from "react";
 
-/** Wide screens only, and never for visitors who asked for less motion: phones keep the photo and their data. */
-export const HERO_VIDEO_QUERY = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
+/**
+ * Wide screens only, and never for visitors who asked for less motion: phones keep the photo and their data.
+ * The height check keeps out phones held sideways, which are wide but only about 360–430 px tall.
+ */
+export const HERO_VIDEO_QUERY = "(min-width: 768px) and (min-height: 500px) and (prefers-reduced-motion: no-preference)";
 
 /** Silent looping banner video over the hero photo. Renders nothing until the browser says it may play. */
 export function HeroVideo({ src }: { src: string }) {

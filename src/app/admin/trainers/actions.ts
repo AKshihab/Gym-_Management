@@ -66,7 +66,7 @@ export async function deleteTrainer(id: string): Promise<ActionResult> {
   if (!t) return { ok: false, error: GONE };
   const { error } = await supabase.from("trainers").delete().eq("id", id);
   if (error) return { ok: false, error: dbErrorMessage(error) };
-  await removePublicImage(t.photo_url);
+  await removePublicImage(t.photo_url, "trainers");
   if (t.user_id) await createAdminClient().auth.admin.deleteUser(t.user_id);
   await logActivity("trainer.deleted", { type: "trainer", id }, { name: t.full_name });
   touch();
@@ -83,7 +83,7 @@ export async function uploadTrainerPhoto(id: string, _prev: ActionResult, form: 
   if (!up.ok) return up;
   const { error } = await supabase.from("trainers").update({ photo_url: up.url }).eq("id", id);
   if (error) return { ok: false, error: dbErrorMessage(error) };
-  await removePublicImage(t.photo_url);
+  await removePublicImage(t.photo_url, "trainers");
   await logActivity("trainer.photo_updated", { type: "trainer", id });
   touch(id);
   return { ok: true, message: "Photo updated." };

@@ -1,11 +1,12 @@
 import type { NextConfig } from "next";
-import { supabaseImages } from "./src/lib/supabase/image-hosts";
+import { imageConfig } from "./src/lib/supabase/image-hosts";
 
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
-  // Uploaded photos are served from Supabase storage; next/image refuses unlisted hosts.
-  images: supabaseImages(process.env.NEXT_PUBLIC_SUPABASE_URL),
+  // Uploaded photos are served from Supabase storage and gallery video thumbnails from YouTube;
+  // next/image refuses unlisted hosts.
+  images: imageConfig(process.env.NEXT_PUBLIC_SUPABASE_URL),
   partialPrefetching: true,
   experimental: {
     // Photos may be up to 5 MB (MAX_PHOTO_BYTES); leave room for the multipart wrapper.

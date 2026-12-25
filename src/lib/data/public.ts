@@ -17,7 +17,7 @@ export type PublicTrainer = Pick<
   "id" | "full_name" | "specialization" | "experience_years" | "bio" | "photo_url" | "sort_order"
 >;
 export type PublicTestimonial = Pick<Tables["testimonials"]["Row"], "id" | "author_name" | "author_detail" | "quote" | "is_sample">;
-export type PublicGalleryImage = Pick<Tables["gallery_images"]["Row"], "id" | "image_url" | "caption" | "category">;
+export type PublicGalleryImage = Pick<Tables["gallery_images"]["Row"], "id" | "image_url" | "caption" | "category" | "youtube_id">;
 export type PublicProgram = Pick<Tables["workout_plans"]["Row"], "id" | "name" | "goal" | "level" | "summary" | "image_url"> & {
   daysPerWeek: number;
 };
@@ -96,7 +96,7 @@ export async function getGallery(category?: GalleryCategory): Promise<PublicGall
   cacheLife("hours");
   let query = createPublicClient()
     .from("gallery_images")
-    .select("id, image_url, caption, category")
+    .select("id, image_url, caption, category, youtube_id")
     .eq("is_published", true)
     .order("sort_order")
     .order("created_at");

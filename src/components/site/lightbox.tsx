@@ -3,9 +3,11 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { stepIndex } from "@/lib/lightbox";
+import { youtubeEmbed } from "@/lib/youtube";
 import { SmartImage } from "./smart-image";
 
-export type LightboxPhoto = { src: string; alt: string };
+/** A photo, or a YouTube video when youtubeId is set (src is then its thumbnail). */
+export type LightboxPhoto = { src: string; alt: string; youtubeId?: string | null };
 
 /** Full-screen viewer on a native dialog: arrow keys and swipes move, Escape closes. */
 export function Lightbox({
@@ -64,7 +66,19 @@ export function Lightbox({
             </button>
           </div>
           <div className="relative flex-1">
-            <SmartImage src={photo.src} alt={photo.alt} fill sizes="100vw" className="object-contain" />
+            {photo.youtubeId ? (
+              // Unmounts when the viewer moves on or closes, which stops playback.
+              <iframe
+                key={photo.youtubeId}
+                src={youtubeEmbed(photo.youtubeId)}
+                title={photo.alt}
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                className="absolute inset-0 m-auto aspect-video max-h-full w-full max-w-5xl border-0"
+              />
+            ) : (
+              <SmartImage src={photo.src} alt={photo.alt} fill sizes="100vw" className="object-contain" />
+            )}
           </div>
           <p className="px-4 py-4 text-center text-ash">{photo.alt}</p>
           {photos.length > 1 ? (

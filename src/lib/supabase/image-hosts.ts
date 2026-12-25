@@ -29,3 +29,12 @@ export function supabaseImages(supabaseUrl: string | undefined): {
     dangerouslyAllowLocalIP: LOOPBACK.has(url.hostname),
   };
 }
+
+/** Gallery videos show their YouTube thumbnail. */
+const YOUTUBE_THUMBS: RemotePattern = { protocol: "https", hostname: "i.ytimg.com", port: "", pathname: "/vi/**" };
+
+/** next.config image settings: the Supabase storage folder plus YouTube thumbnails. */
+export function imageConfig(supabaseUrl: string | undefined): { remotePatterns: RemotePattern[]; dangerouslyAllowLocalIP: boolean } {
+  const supabase = supabaseImages(supabaseUrl);
+  return { ...supabase, remotePatterns: [...supabase.remotePatterns, YOUTUBE_THUMBS] };
+}

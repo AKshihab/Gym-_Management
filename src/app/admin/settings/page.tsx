@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AdminPage } from "@/components/admin/admin-page";
 import { ConfirmButton } from "@/components/admin/confirm-button";
-import { GalleryItemForm, GalleryUploadForm } from "@/components/admin/gallery-manager";
+import { GalleryItemForm, GalleryUploadForm, GalleryVideoForm } from "@/components/admin/gallery-manager";
 import { MessagesInbox } from "@/components/admin/messages-inbox";
 import { HeroVideoPanel, SitePhotoCard } from "@/components/admin/site-photos";
 import { ContactSettingsForm, GeneralSettingsForm, JoiningFeeForm } from "@/components/admin/settings-forms";
@@ -17,6 +17,7 @@ import { formatBDT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { GALLERY_CATEGORY_LABEL } from "@/lib/validation/schemas";
 import {
+  addGalleryVideo,
   deleteGalleryImage,
   deleteTestimonial,
   saveContactSettings,
@@ -175,12 +176,19 @@ async function Gallery() {
         <PanelHeader title="Add a photo" />
         <PanelBody><GalleryUploadForm action={uploadGalleryImage} /></PanelBody>
       </Panel>
+      <Panel>
+        <PanelHeader title="Add a YouTube video" />
+        <PanelBody><GalleryVideoForm action={addGalleryVideo} /></PanelBody>
+      </Panel>
       {rows.length === 0 ? <Panel><EmptyState title="The gallery is empty." /></Panel> : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {rows.map((g) => (
             <Panel key={g.id} className="overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element -- bundled defaults and storage uploads, already sized */}
-              <img src={g.image_url} alt={g.caption ?? GALLERY_CATEGORY_LABEL[g.category]} className="aspect-[4/3] w-full object-cover" loading="lazy" />
+              <div className="relative">
+                {/* eslint-disable-next-line @next/next/no-img-element -- bundled defaults, storage uploads and YouTube thumbnails, already sized */}
+                <img src={g.image_url} alt={g.caption ?? GALLERY_CATEGORY_LABEL[g.category]} className="aspect-[4/3] w-full object-cover" loading="lazy" />
+                {g.youtube_id ? <Badge tone="info" className="absolute left-2 top-2">Video</Badge> : null}
+              </div>
               <div className="flex flex-col gap-3 p-4">
                 <GalleryItemForm action={updateGalleryImage.bind(null, g.id)} values={{ caption: g.caption, category: g.category, is_published: g.is_published, sort_order: g.sort_order }} />
                 <div className="border-t border-iron pt-2 text-right">

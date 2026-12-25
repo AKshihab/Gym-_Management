@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { PublicGalleryImage } from "@/lib/data/public";
 import { Accent, Eyebrow, UnderLink } from "../accents";
+import { PlayBadge } from "../play-badge";
 import { SmartImage } from "../smart-image";
 import { SectionTitle, Wrap } from "./section";
 
@@ -23,6 +24,7 @@ export function GalleryStrip({ photos }: { photos: PublicGalleryImage[] }) {
             <li key={p.id} className="break-inside-avoid">
               <Link href="/gallery" className="relative block overflow-hidden bg-coal" style={{ aspectRatio: i % 3 === 1 ? "3 / 4" : "3 / 2" }}>
                 <SmartImage src={p.image_url} alt={p.caption ?? "Natural Fitness Gym"} fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover transition-opacity hover:opacity-85" />
+                {p.youtube_id ? <PlayBadge /> : null}
               </Link>
             </li>
           ))}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { youtubeId } from "@/lib/youtube";
 
 /* ---------- helpers ---------- */
 
@@ -319,6 +320,14 @@ export const galleryImageSchema = z.object({
   category: z.enum(GALLERY_CATEGORIES, { error: "Choose a category." }),
   is_published: checkbox,
   sort_order: z.coerce.number().int().min(0).max(999).default(0),
+});
+
+/** A gallery video: the gallery fields plus a YouTube link. */
+export const galleryVideoSchema = galleryImageSchema.extend({
+  youtube_url: z.preprocess(
+    (v) => (typeof v === "string" ? v : ""),
+    z.string().refine((v) => youtubeId(v) !== null, { error: "Paste a YouTube link, like https://youtu.be/abc123XYZ_0" }),
+  ),
 });
 
 export const profileSchema = z.object({

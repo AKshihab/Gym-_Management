@@ -8,7 +8,8 @@ import { requireActionRole } from "@/lib/auth/session";
 import { TAGS } from "@/lib/data/tags";
 import { removePublicImage, uploadPublicImage } from "@/lib/storage/public-media";
 import { createClient } from "@/lib/supabase/server";
-import { contactSettingsSchema, galleryImageSchema, generalSettingsSchema, joiningFeeSchema, testimonialSchema } from "@/lib/validation/schemas";
+import { contactSettingsSchema, galleryImageSchema, galleryVideoSchema, generalSettingsSchema, joiningFeeSchema, testimonialSchema } from "@/lib/validation/schemas";
+import { youtubeId, youtubeThumb } from "@/lib/youtube";
 
 const CHECK = "Check the highlighted fields.";
 const uuid = z.uuid();
@@ -108,6 +109,25 @@ export async function uploadGalleryImage(_prev: ActionResult, form: FormData): P
   await logActivity("gallery.uploaded", { type: "gallery_image", id }, { category: parsed.data.category });
   touchGallery();
   return { ok: true, message: "Photo added to the gallery." };
+}
+
+/** A YouTube video in the gallery: its thumbnail stands in for the photo. */
+export async function addGalleryVideo(_prev: ActionResult, form: FormData): Promise<ActionResult> {
+  if (!(await admin())) return { ok: false, error: FORBIDDEN };
+  const parsed = galleryVideoSchema.safeParse(read(form, ["youtube_url", "caption", "category", "is_published", "sort_order"]));
+  if (!parsed.success) return { ok: false, error: CHECK, fieldErrors: fieldErrors(parsed.error.issues) };
+  const { youtube_url, ...fields } = parsed.data;
+  const id = youtubeId(youtube_url)!;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("gallery_images")
+    .insert({ ...fields, image_url: youtubeThumb(id), youtube_id: id })
+    .select("id")
+    .single();
+  if (error) return { ok: false, error: dbErrorMessage(error) };
+  await logActivity("gallery.video_added", { type: "gallery_image", id: data.id }, { category: fields.category });
+  touchGallery();
+  return { ok: true, message: "Video added to the gallery." };
 }
 
 export async function updateGalleryImage(id: string, _prev: ActionResult, form: FormData): Promise<ActionResult> {

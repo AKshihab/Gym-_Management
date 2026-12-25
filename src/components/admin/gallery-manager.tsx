@@ -40,6 +40,34 @@ export function GalleryUploadForm({ action }: { action: Action }) {
   );
 }
 
+/** Adds a YouTube video. The form clears itself after it is added. */
+export function GalleryVideoForm({ action }: { action: Action }) {
+  const ref = useRef<HTMLFormElement>(null);
+  const [state, formAction, pending] = useActionState(async (p: ActionResult, f: FormData) => {
+    const r = await action(p, f);
+    if (r.ok) ref.current?.reset();
+    return r;
+  }, INITIAL_RESULT);
+  const err = (k: string) => (!state.ok ? state.fieldErrors?.[k] : undefined);
+  return (
+    <form ref={ref} action={formAction} {...keepValues(formAction)} className="grid gap-4 sm:grid-cols-[1fr_1fr_160px_auto] sm:items-end" noValidate>
+      {!state.ok && !state.fieldErrors ? <div className="sm:col-span-4"><Notice tone="error">{state.error}</Notice></div> : null}
+      <Field label="YouTube link" htmlFor="gv-url" error={err("youtube_url")} hint="Upload the video to YouTube (it can be Unlisted), then paste its link here." required>
+        <Input id="gv-url" name="youtube_url" type="url" inputMode="url" placeholder="https://youtu.be/…" />
+      </Field>
+      <Field label="Caption" htmlFor="gv-caption" error={err("caption")}><Input id="gv-caption" name="caption" maxLength={120} /></Field>
+      <Field label="Category" htmlFor="gv-cat" error={err("category")}>
+        <Select id="gv-cat" name="category" defaultValue="training">
+          {GALLERY_CATEGORIES.map((c) => <option key={c} value={c}>{GALLERY_CATEGORY_LABEL[c]}</option>)}
+        </Select>
+      </Field>
+      <input type="hidden" name="is_published" value="on" />
+      <Button type="submit" disabled={pending}>{pending ? "Adding…" : "Add video"}</Button>
+      {state.ok && state.message ? <p role="status" className="text-sm text-paid sm:col-span-4">{state.message}</p> : null}
+    </form>
+  );
+}
+
 /** Caption, category, order and visibility for one photo. */
 export function GalleryItemForm({ action, values }: { action: Action; values: { caption: string | null; category: string; is_published: boolean; sort_order: number } }) {
   const [state, formAction, pending] = useActionState(action, INITIAL_RESULT);

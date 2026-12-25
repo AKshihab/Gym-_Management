@@ -151,14 +151,14 @@ isOneToOne: false
                   ]
                 },"gallery_images": {
                   Row: {
-                    "caption": string | null,"category": Database["public"]['Enums']["gallery_category"],"created_at": string,"id": string,"image_url": string,"is_published": boolean,"sort_order": number
+                    "caption": string | null,"category": Database["public"]['Enums']["gallery_category"],"created_at": string,"id": string,"image_url": string,"is_published": boolean,"sort_order": number,"youtube_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "caption"?: string | null,"category": Database["public"]['Enums']["gallery_category"],"created_at"?: string,"id"?: string,"image_url": string,"is_published"?: boolean,"sort_order"?: number
+                    "caption"?: string | null,"category": Database["public"]['Enums']["gallery_category"],"created_at"?: string,"id"?: string,"image_url": string,"is_published"?: boolean,"sort_order"?: number,"youtube_id"?: string | null
                   }
                   Update: {
-                    "caption"?: string | null,"category"?: Database["public"]['Enums']["gallery_category"],"created_at"?: string,"id"?: string,"image_url"?: string,"is_published"?: boolean,"sort_order"?: number
+                    "caption"?: string | null,"category"?: Database["public"]['Enums']["gallery_category"],"created_at"?: string,"id"?: string,"image_url"?: string,"is_published"?: boolean,"sort_order"?: number,"youtube_id"?: string | null
                   }
                   Relationships: [
                     
@@ -335,6 +335,20 @@ isOneToOne: false
                   }
                   Update: {
                     "created_at"?: string,"full_name"?: string,"id"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"site_media": {
+                  Row: {
+                    "alt": string | null,"image_url": string | null,"slot": string,"updated_at": string,"updated_by": string | null,"video_url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alt"?: string | null,"image_url"?: string | null,"slot": string,"updated_at"?: string,"updated_by"?: string | null,"video_url"?: string | null
+                  }
+                  Update: {
+                    "alt"?: string | null,"image_url"?: string | null,"slot"?: string,"updated_at"?: string,"updated_by"?: string | null,"video_url"?: string | null
                   }
                   Relationships: [
                     

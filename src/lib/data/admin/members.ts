@@ -1,5 +1,6 @@
 import "server-only";
 import { looksLikeMemberCode } from "@/lib/domain/member-code";
+import { memberSearchTerm } from "@/lib/domain/member-search";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
 import type { MemberFilter, parseListParams } from "./list-params";
@@ -16,7 +17,8 @@ export const MEMBER_SORT_LABEL: Record<MemberSort, string> = {
 
 type Views = Database["public"]["Views"];
 type Tables = Database["public"]["Tables"];
-export type MemberOverviewRow = Views["member_overview"]["Row"];
+/** search_key is computed on request (for filtering), never part of select("*"). */
+export type MemberOverviewRow = Omit<Views["member_overview"]["Row"], "search_key">;
 export type MemberRow = Pick<
   MemberOverviewRow,
   "id" | "member_code" | "full_name" | "phone" | "photo_path" | "current_plan_name" | "membership_end" | "membership_state" | "total_due" | "status" | "archived_at"
@@ -28,9 +30,6 @@ function check<T>(what: string, result: { data: T | null; error: { message: stri
   if (result.error) throw new Error(`Could not load ${what}: ${result.error.message}`);
   return result.data as T;
 }
-
-/** Escapes LIKE wildcards so a typed "%" or "_" matches itself. */
-const likeEscape = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 export async function listMembers(params: ListParams, filter: MemberFilter): Promise<{ rows: MemberRow[]; total: number }> {
   const supabase = await createClient();
@@ -47,15 +46,13 @@ export async function listMembers(params: ListParams, filter: MemberFilter): Pro
     query = query.eq("current_plan_name", plan?.name ?? "\u0000");
   }
 
-  const q = params.q;
-  if (q) {
-    const code = looksLikeMemberCode(q);
-    const digits = /^\d+$/.test(q);
-    if (digits && code) query = query.or(`member_code.eq.${code},phone.ilike.%${q}%`);
-    else if (digits) query = query.ilike("phone", `%${q}%`);
-    else if (code) query = query.eq("member_code", code);
-    else query = query.ilike("full_name", `%${likeEscape(q)}%`);
-  }
+  // Partial match on name, email, phone and member ID, ignoring spaces and punctuation.
+  // "nfg42" or "42" also finds NFG-0042 exactly, as the front desk types it.
+  // term has no , . : ( ) or quotes left, so it is safe inside or().
+  const term = params.q ? memberSearchTerm(params.q) : "";
+  const code = params.q ? looksLikeMemberCode(params.q) : null;
+  if (term && code) query = query.or(`search_key.ilike.%${term}%,member_code.eq.${code}`);
+  else if (term) query = query.ilike("search_key", `%${term}%`);
 
   switch (params.sort) {
     case "name":

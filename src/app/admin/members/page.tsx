@@ -19,7 +19,7 @@ export default function MembersPage({ searchParams }: PageProps<"/admin/members"
   return (
     <AdminPage
       title="Members"
-      description="Search by name, phone or member ID. Archived members stay out of the list until you ask for them."
+      description="Search by name, email, phone or member ID. Part of it is enough. Archived members stay out of the list until you ask for them."
       actions={
         <Suspense fallback={null}>
           <AddMemberLink />

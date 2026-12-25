@@ -548,9 +548,9 @@ isOneToOne: false
                   ]
                 },"member_overview": {
                   Row: {
-                    "address": string | null,"age": number | null,"archived_at": string | null,"created_at": string,"created_by": string | null,"current_plan_name": string | null,"email": string | null,"emergency_contact_name": string | null,"emergency_contact_phone": string | null,"full_name": string,"gender": Database["public"]['Enums']["gender"],"id": string,"joining_date": string,"member_code": string,"membership_end": string | null,"membership_start": string | null,"membership_state": string | null,"monthly_fee": number,"notes": string | null,"phone": string,"photo_path": string | null,"status": Database["public"]['Enums']["member_status"],"total_due": number | null,"trainer_id": string | null,"trainer_name": string | null,"updated_at": string,"user_id": string | null
+                    "address": string | null,"age": number | null,"archived_at": string | null,"created_at": string,"created_by": string | null,"current_plan_name": string | null,"email": string | null,"emergency_contact_name": string | null,"emergency_contact_phone": string | null,"full_name": string,"gender": Database["public"]['Enums']["gender"],"id": string,"joining_date": string,"member_code": string,"membership_end": string | null,"membership_start": string | null,"membership_state": string | null,"monthly_fee": number,"notes": string | null,"phone": string,"photo_path": string | null,"status": Database["public"]['Enums']["member_status"],"total_due": number | null,"trainer_id": string | null,"trainer_name": string | null,"updated_at": string,"user_id": string | null,"search_key": string | null
                   }
-                  ComputedFields: never
+                  ComputedFields: "search_key"
                   Relationships: [
                     {
       foreignKeyName: "members_trainer_id_fkey"
@@ -695,6 +695,9 @@ isOneToOne: false
       } },
 "refresh_expiry_notifications":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"search_key":
+{ Args: { "m": Omit<Database["public"]['Views']["member_overview"]['Row'], Database["public"]['Views']["member_overview"]['ComputedFields']> }; Returns: string
                            },
 "void_payment":
 { Args: { "p_payment_id": string,"p_reason": string }; Returns: {

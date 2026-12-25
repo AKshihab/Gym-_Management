@@ -6,4 +6,5 @@ export const TAGS = {
   testimonials: "testimonials",
   gallery: "gallery",
   programs: "programs",
+  media: "media",
 } as const;

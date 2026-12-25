@@ -6,7 +6,8 @@ export type SiteImage = {
   alt: string;
   width: number;
   height: number;
-  credit: { name: string; url: string };
+  /** Bundled photos are credited; photos an admin uploads are not. */
+  credit?: { name: string; url: string };
   position?: string;
 };
 

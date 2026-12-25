@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { resolveSiteImages, type SiteImages } from "@/content/site-slots";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Database } from "@/lib/supabase/database.types";
 import { TAGS } from "./tags";
@@ -23,6 +24,20 @@ export type PublicProgram = Pick<Tables["workout_plans"]["Row"], "id" | "name" |
 
 function fail(what: string, error: { message: string }): never {
   throw new Error(`Could not load ${what}: ${error.message}`);
+}
+
+/** The website photos, with the admin's replacements merged over the bundled ones. */
+export async function getSiteImages(): Promise<SiteImages> {
+  "use cache";
+  cacheTag(TAGS.media);
+  cacheLife("hours");
+  const { data, error } = await createPublicClient().from("site_media").select("slot, image_url, alt, video_url");
+  if (error) {
+    // A broken photo table must not take the public pages down: show the bundled photos.
+    console.error(`Could not load site photos: ${error.message}`);
+    return resolveSiteImages([]);
+  }
+  return resolveSiteImages(data);
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {

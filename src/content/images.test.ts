@@ -33,8 +33,8 @@ describe("site images", () => {
     checkFile(src);
     expect(img.alt.length).toBeGreaterThanOrEqual(8);
     expect(img.alt.toLowerCase()).not.toMatch(/^(image|photo) of/);
-    expect(img.credit.name.trim()).not.toBe("");
-    expect(img.credit.url).toMatch(/^https:\/\//);
+    expect(img.credit?.name.trim() ?? "").not.toBe("");
+    expect(img.credit?.url).toMatch(/^https:\/\//);
     expect(img.width).toBeGreaterThan(0);
     expect(img.height).toBeGreaterThan(0);
   });

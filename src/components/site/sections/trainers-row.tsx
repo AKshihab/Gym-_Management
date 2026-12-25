@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { images } from "@/content/images";
+import { images, type SiteImage } from "@/content/images";
 import type { PublicTrainer } from "@/lib/data/public";
 import { Accent, Eyebrow } from "../accents";
 import { ctaVariants } from "../cta";
@@ -30,8 +30,7 @@ export function TrainerCard({ trainer }: { trainer: PublicTrainer }) {
   );
 }
 
-export function TrainersRow({ trainers }: { trainers: PublicTrainer[] }) {
-  const band = images.trainersBand;
+export function TrainersRow({ trainers, band }: { trainers: PublicTrainer[]; band: SiteImage }) {
   return (
     <section aria-labelledby="trainers-title" className="bg-coal">
       <div className="relative isolate flex min-h-[490px] items-center overflow-hidden lg:min-h-[520px]">

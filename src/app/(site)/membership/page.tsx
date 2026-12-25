@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/site/page-header";
 import { PlansTable } from "@/components/site/sections/plans-table";
 import { Wrap } from "@/components/site/sections/section";
-import { images } from "@/content/images";
-import { getActivePlans, getSiteSettings } from "@/lib/data/public";
+import { getActivePlans, getSiteImages, getSiteSettings } from "@/lib/data/public";
 import { formatBDT } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -18,10 +17,10 @@ const QUESTIONS = [
 ];
 
 export default async function MembershipPage() {
-  const [plans, settings] = await Promise.all([getActivePlans(), getSiteSettings()]);
+  const [plans, settings, media] = await Promise.all([getActivePlans(), getSiteSettings(), getSiteImages()]);
   return (
     <>
-      <PageHeader title="Membership" intro="Pick the length that suits you. Longer plans cost less per month." image={images.plans} />
+      <PageHeader title="Membership" intro="Pick the length that suits you. Longer plans cost less per month." image={media.plans} />
       <section className="py-20 sm:py-28">
         <Wrap>
           <PlansTable plans={plans} />

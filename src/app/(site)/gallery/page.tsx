@@ -5,8 +5,7 @@ import { GalleryGrid } from "@/components/site/gallery-grid";
 import { PageHeader } from "@/components/site/page-header";
 import { Wrap } from "@/components/site/sections/section";
 import { Skeleton } from "@/components/ui/states";
-import { images } from "@/content/images";
-import { getGallery, type GalleryCategory } from "@/lib/data/public";
+import { getGallery, getSiteImages, type GalleryCategory } from "@/lib/data/public";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -23,10 +22,11 @@ const CATEGORIES: Array<{ value: GalleryCategory | null; label: string }> = [
   { value: "members", label: "Members" },
 ];
 
-export default function GalleryPage({ searchParams }: PageProps<"/gallery">) {
+export default async function GalleryPage({ searchParams }: PageProps<"/gallery">) {
+  const media = await getSiteImages();
   return (
     <>
-      <PageHeader title="Gallery" image={images.whyUs} />
+      <PageHeader title="Gallery" image={media.whyUs} />
       <section className="py-16 sm:py-24">
         <Wrap>
           <Suspense fallback={<Skeleton className="h-[60vh]" />}>

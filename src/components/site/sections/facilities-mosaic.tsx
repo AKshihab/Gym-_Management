@@ -1,4 +1,4 @@
-import { images } from "@/content/images";
+import type { FacilityKey, SiteImage } from "@/content/images";
 import { FACILITIES } from "@/content/site";
 import { cn } from "@/lib/utils";
 import { SmartImage } from "../smart-image";
@@ -15,7 +15,7 @@ const SHAPES = [
 ];
 
 /** All six areas, for /facilities. The page header already shows the title. */
-export function FacilitiesMosaic() {
+export function FacilitiesMosaic({ photos }: { photos: Record<FacilityKey, SiteImage> }) {
   return (
     <section aria-labelledby="facilities-title" className="py-20 sm:py-28">
       <Wrap>
@@ -24,7 +24,7 @@ export function FacilitiesMosaic() {
         </SectionTitle>
         <ul className="grid auto-rows-[220px] gap-2 md:auto-rows-[240px] md:grid-cols-4">
           {FACILITIES.map((f, i) => {
-            const photo = images.facilities[f.key];
+            const photo = photos[f.key];
             return (
               <li key={f.key} className={cn("reveal-wipe group relative overflow-hidden bg-coal", SHAPES[i])}>
                 <SmartImage src={photo.src} alt={photo.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />

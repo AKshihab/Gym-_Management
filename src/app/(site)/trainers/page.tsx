@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/site/page-header";
 import { Wrap } from "@/components/site/sections/section";
 import { TrainerCard } from "@/components/site/sections/trainers-row";
-import { images } from "@/content/images";
-import { getPublicTrainers } from "@/lib/data/public";
+import { getPublicTrainers, getSiteImages } from "@/lib/data/public";
 
 export const metadata: Metadata = {
   title: "Trainers",
@@ -11,10 +10,10 @@ export const metadata: Metadata = {
 };
 
 export default async function TrainersPage() {
-  const trainers = await getPublicTrainers();
+  const [trainers, media] = await Promise.all([getPublicTrainers(), getSiteImages()]);
   return (
     <>
-      <PageHeader title="Trainers" intro="Every coach here trains natural and teaches technique before load." image={images.trainersBand} />
+      <PageHeader title="Trainers" intro="Every coach here trains natural and teaches technique before load." image={media.trainersBand} />
       <section className="py-20 sm:py-28">
         <Wrap>
           {trainers.length === 0 ? (

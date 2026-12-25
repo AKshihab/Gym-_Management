@@ -6,7 +6,7 @@ import { Hero } from "./sections/hero";
 
 describe("load motion wiring", () => {
   it("the hero photo carries the settle animation", () => {
-    render(<Hero subtext="x" />);
+    render(<Hero subtext="x" photo={images.hero} video={null} />);
     expect(screen.getByAltText(images.hero.alt)).toHaveClass("hero-settle");
   });
 
@@ -19,7 +19,7 @@ describe("load motion wiring", () => {
   });
 
   it("the hero has the new headline and buttons", () => {
-    render(<Hero subtext="x" />);
+    render(<Hero subtext="x" photo={images.hero} video={null} />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Build your body. Transform your life.");
     expect(screen.getByRole("link", { name: "Explore Membership" })).toHaveAttribute("href", "/membership");
     expect(screen.getByRole("link", { name: "Discover Our Gym" })).toHaveAttribute("href", "/about");

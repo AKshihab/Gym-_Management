@@ -4,8 +4,7 @@ import { ContactForm } from "@/components/site/contact-form";
 import { PageHeader } from "@/components/site/page-header";
 import { Wrap } from "@/components/site/sections/section";
 import { Skeleton } from "@/components/ui/states";
-import { images } from "@/content/images";
-import { getActivePlans, getSiteSettings } from "@/lib/data/public";
+import { getActivePlans, getSiteImages, getSiteSettings } from "@/lib/data/public";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -13,10 +12,10 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage({ searchParams }: PageProps<"/contact">) {
-  const settings = await getSiteSettings();
+  const [settings, media] = await Promise.all([getSiteSettings(), getSiteImages()]);
   return (
     <>
-      <PageHeader title="Contact" intro="Send a message, call the front desk, or just walk in during opening hours." image={images.contact} />
+      <PageHeader title="Contact" intro="Send a message, call the front desk, or just walk in during opening hours." image={media.contact} />
       <section className="py-20 sm:py-28">
         <Wrap className="grid gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
           <div>

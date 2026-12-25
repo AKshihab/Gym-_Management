@@ -1,11 +1,10 @@
-import { images } from "@/content/images";
+import type { SiteImage } from "@/content/images";
 import type { PublicTestimonial } from "@/lib/data/public";
 import { SmartImage } from "../smart-image";
 import { Wrap } from "./section";
 
-export function TestimonialsBand({ testimonials }: { testimonials: PublicTestimonial[] }) {
+export function TestimonialsBand({ testimonials, photo }: { testimonials: PublicTestimonial[]; photo: SiteImage }) {
   if (testimonials.length === 0) return null;
-  const photo = images.testimonials;
   return (
     <section aria-labelledby="voices-title" className="relative isolate overflow-hidden py-24 sm:py-32">
       <SmartImage src={photo.src} alt="" fill sizes="100vw" className="-z-10 object-cover opacity-35" />

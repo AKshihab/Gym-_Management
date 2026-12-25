@@ -1,5 +1,5 @@
 import { Award, HeartPulse, ShieldCheck } from "lucide-react";
-import { images } from "@/content/images";
+import type { SiteImage } from "@/content/images";
 import { Accent, Eyebrow, UnderLink } from "../accents";
 import { SmartImage } from "../smart-image";
 import { SectionTitle, Wrap } from "./section";
@@ -10,8 +10,7 @@ const VALUES = [
   { icon: HeartPulse, title: "Balanced", note: "Healthy habits for life" },
 ];
 
-export function AboutSplit({ body, philosophy }: { body: string; philosophy: string }) {
-  const [room] = images.about;
+export function AboutSplit({ body, philosophy, photo: room }: { body: string; philosophy: string; photo: SiteImage }) {
   return (
     <section aria-labelledby="about-title" className="py-20 lg:py-28">
       <Wrap className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">

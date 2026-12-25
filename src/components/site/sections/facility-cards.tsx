@@ -1,4 +1,4 @@
-import { images, type FacilityKey } from "@/content/images";
+import type { FacilityKey, SiteImage } from "@/content/images";
 import { FACILITIES } from "@/content/site";
 import { Accent, Eyebrow, UnderLink } from "../accents";
 import { SmartImage } from "../smart-image";
@@ -7,7 +7,7 @@ import { SectionTitle, Wrap } from "./section";
 const SHOWN: readonly FacilityKey[] = ["strength", "cardio", "free-weights"];
 
 /** Home page pick of three areas. /facilities shows all six. */
-export function FacilityCards() {
+export function FacilityCards({ photos }: { photos: Record<FacilityKey, SiteImage> }) {
   return (
     <section aria-labelledby="facilities-title" className="bg-coal py-20 lg:py-28">
       <Wrap>
@@ -24,7 +24,7 @@ export function FacilityCards() {
         </div>
         <ul className="mt-10 grid gap-5 md:grid-cols-3">
           {FACILITIES.filter((f) => SHOWN.includes(f.key)).map((f, i) => {
-            const photo = images.facilities[f.key];
+            const photo = photos[f.key];
             return (
               <li key={f.key} className="border border-white/10 bg-panel">
                 <div className="reveal-wipe relative h-[260px] overflow-hidden md:h-[280px]">

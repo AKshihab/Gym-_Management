@@ -1,13 +1,14 @@
 import { ArrowRight, ArrowUpRight, Dumbbell } from "lucide-react";
 import Link from "next/link";
-import { images } from "@/content/images";
+import type { SiteImage } from "@/content/images";
 import { Accent, Eyebrow } from "../accents";
 import { ctaVariants } from "../cta";
+import { HeroVideo } from "../hero-video";
 import { SmartImage } from "../smart-image";
 import { Wrap } from "./section";
 
-export function Hero({ subtext }: { subtext: string }) {
-  const photo = images.hero;
+/** The photo stays underneath as the cover; a video, when set, plays over it on wide screens. */
+export function Hero({ subtext, photo, video }: { subtext: string; photo: SiteImage; video: string | null }) {
   return (
     <section
       aria-labelledby="hero-title"
@@ -22,6 +23,7 @@ export function Hero({ subtext }: { subtext: string }) {
         className="hero-settle -z-10 object-cover saturate-[.65]"
         style={{ objectPosition: photo.position }}
       />
+      {video ? <HeroVideo src={video} /> : null}
       <div className="photo-shade absolute inset-0 -z-10" aria-hidden />
       <Wrap className="pb-12 pt-[calc(var(--site-header)+2rem)]">
         <Eyebrow tone="plain" className="flex items-center gap-3">

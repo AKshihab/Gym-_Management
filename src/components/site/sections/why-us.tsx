@@ -1,10 +1,9 @@
-import { images } from "@/content/images";
+import type { SiteImage } from "@/content/images";
 import { WHY_US } from "@/content/site";
 import { SmartImage } from "../smart-image";
 import { SectionTitle, Wrap } from "./section";
 
-export function WhyUs() {
-  const photo = images.whyUs;
+export function WhyUs({ photo }: { photo: SiteImage }) {
   return (
     <section aria-labelledby="why-title" className="bg-coal py-20 sm:py-28">
       <Wrap className="grid gap-12 lg:grid-cols-[1fr_0.85fr] lg:gap-20">

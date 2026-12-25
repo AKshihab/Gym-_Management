@@ -3,8 +3,7 @@ import { PageHeader } from "@/components/site/page-header";
 import { Wrap } from "@/components/site/sections/section";
 import { SmartImage } from "@/components/site/smart-image";
 import { WhyUs } from "@/components/site/sections/why-us";
-import { images } from "@/content/images";
-import { getSiteSettings } from "@/lib/data/public";
+import { getSiteImages, getSiteSettings } from "@/lib/data/public";
 
 export const metadata: Metadata = {
   title: "About",
@@ -12,8 +11,8 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const settings = await getSiteSettings();
-  const coaching = images.about[1];
+  const [settings, media] = await Promise.all([getSiteSettings(), getSiteImages()]);
+  const coaching = media.about[1];
   const blocks = [
     { title: "Mission", body: settings.mission },
     { title: "Vision", body: settings.vision },
@@ -22,7 +21,7 @@ export default async function AboutPage() {
 
   return (
     <>
-      <PageHeader title="About the gym" intro="A training floor built around honest work, good coaching and no shortcuts." image={images.about[0]} />
+      <PageHeader title="About the gym" intro="A training floor built around honest work, good coaching and no shortcuts." image={media.about[0]} />
       <section className="py-20 sm:py-28">
         <Wrap className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-20">
           <div>
@@ -41,7 +40,7 @@ export default async function AboutPage() {
           </div>
         </Wrap>
       </section>
-      <WhyUs />
+      <WhyUs photo={media.whyUs} />
     </>
   );
 }

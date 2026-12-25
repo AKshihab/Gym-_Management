@@ -12,7 +12,9 @@ describe("MemberForm portal password", () => {
   it("shows a portal password field on the Add member form only", () => {
     render(<MemberForm withLogin action={noop} plans={[]} trainers={[]} cancelHref="/admin/members" submitLabel="Add member" values={blank} />);
     const input = screen.getByLabelText("Portal password");
-    expect(input).toHaveAttribute("type", "password");
+    // Visible, like the Create login dialog: without email set up the admin must read it out to the member.
+    expect(input).toHaveAttribute("type", "text");
+    expect(input).toHaveAttribute("spellcheck", "false");
     expect(input).toHaveAttribute("name", "portal_password");
     expect(input).toHaveAttribute("autocomplete", "new-password");
     expect(screen.getByText("Fill it to create a portal login and email it to the member. Leave empty to skip.")).toBeInTheDocument();

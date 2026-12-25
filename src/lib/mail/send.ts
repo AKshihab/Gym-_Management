@@ -2,7 +2,16 @@ import "server-only";
 import nodemailer, { type Transporter } from "nodemailer";
 import { loginEmail, type LoginEmailData } from "./login-email";
 
-type SmtpConfig = { host: string; port: number; secure: boolean; auth?: { user: string; pass: string }; from: string };
+type SmtpConfig = {
+  host: string;
+  port: number;
+  secure: boolean;
+  auth?: { user: string; pass: string };
+  from: string;
+  connectionTimeout: number;
+  greetingTimeout: number;
+  socketTimeout: number;
+};
 
 /** SMTP settings from the environment, or null when email isn't set up (SMTP_HOST and MAIL_FROM are required). */
 export function smtpConfig(env: Record<string, string | undefined>): SmtpConfig | null {
@@ -10,7 +19,8 @@ export function smtpConfig(env: Record<string, string | undefined>): SmtpConfig 
   const from = env.MAIL_FROM?.trim();
   if (!host || !from) return null;
   const port = Number(env.SMTP_PORT) || 587;
-  const config: SmtpConfig = { host, port, secure: port === 465, from };
+  // Short timeouts: the admin waits on this after the member is saved (nodemailer's defaults are minutes).
+  const config: SmtpConfig = { host, port, secure: port === 465, from, connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 15_000 };
   if (env.SMTP_USER && env.SMTP_PASS) config.auth = { user: env.SMTP_USER, pass: env.SMTP_PASS };
   return config;
 }

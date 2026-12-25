@@ -74,7 +74,7 @@ export function MemberForm({
               error={err("portal_password")}
               hint="Fill it to create a portal login and email it to the member. Leave empty to skip."
             >
-              <Input id="portal_password" name="portal_password" type="password" autoComplete="new-password" minLength={8} maxLength={72} {...a11y("portal_password")} />
+              <Input id="portal_password" name="portal_password" type="text" spellCheck={false} autoComplete="new-password" minLength={8} maxLength={72} {...a11y("portal_password")} />
             </Field>
           ) : null}
           <Field label="Gender" htmlFor="gender" error={err("gender")} required>

@@ -13,6 +13,7 @@ import { siteUrl } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { validateImageUpload } from "@/lib/uploads";
+import { afterCreateUrl } from "./redirect";
 import { assignMembershipSchema, memberLoginSchema, memberSchema, parseNewMemberLogin } from "@/lib/validation/schemas";
 
 const CHECK_FIELDS = "Check the highlighted fields.";
@@ -52,12 +53,6 @@ const LOGIN_FAILED = "The login wasn't created. Try again.";
 
 function mailLogin(member: { full_name: string; member_code: string }, login: { email: string; password: string }): Promise<SendResult> {
   return sendLoginEmail({ fullName: member.full_name, memberCode: member.member_code, ...login, loginUrl: `${siteUrl()}/portal/login` });
-}
-
-/** Member page notice after Add member created a login. */
-function loginNotice(result: SendResult): string {
-  if (result.sent) return "login-mailed";
-  return result.reason === "not-configured" ? "login-not-mailed" : "login-mail-failed";
 }
 
 export async function createMember(_prev: ActionResult, form: FormData): Promise<ActionResult> {
@@ -109,15 +104,15 @@ export async function createMember(_prev: ActionResult, form: FormData): Promise
     });
     if (assignError) {
       // The member exists; send staff to their page with the reason so they can assign the plan there.
-      await logActivity("member.created", { type: "member", id: member.id }, { code: member.member_code });
+      await logActivity("member.created", { type: "member", id: member.id }, { code: member.member_code, login: login?.email ?? null, emailed: mailed?.sent ?? false });
       touch(member.id);
-      redirect(`/admin/members/${member.id}?notice=plan-failed`);
+      redirect(afterCreateUrl(member.id, { planFailed: true, mailed }));
     }
   }
 
   await logActivity("member.created", { type: "member", id: member.id }, { code: member.member_code, plan_id: planId || null, login: login?.email ?? null, emailed: mailed?.sent ?? false });
   touch(member.id);
-  redirect(mailed ? `/admin/members/${member.id}?notice=${loginNotice(mailed)}` : `/admin/members/${member.id}`);
+  redirect(afterCreateUrl(member.id, { planFailed: false, mailed }));
 }
 
 export async function updateMember(id: string, _prev: ActionResult, form: FormData): Promise<ActionResult> {

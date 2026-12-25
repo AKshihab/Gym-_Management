@@ -16,8 +16,14 @@ describe("smtpConfig", () => {
   });
 
   it("uses TLS on port 465 and auth only when both user and pass are set", () => {
-    expect(smtpConfig({ SMTP_HOST: "h", SMTP_PORT: "465", SMTP_USER: "u", SMTP_PASS: "p", MAIL_FROM: "f" })).toEqual({ host: "h", port: 465, secure: true, auth: { user: "u", pass: "p" }, from: "f" });
-    expect(smtpConfig({ SMTP_HOST: "h", MAIL_FROM: "f" })).toEqual({ host: "h", port: 587, secure: false, from: "f" });
+    expect(smtpConfig({ SMTP_HOST: "h", SMTP_PORT: "465", SMTP_USER: "u", SMTP_PASS: "p", MAIL_FROM: "f" })).toMatchObject({ host: "h", port: 465, secure: true, auth: { user: "u", pass: "p" }, from: "f" });
+    const plain = smtpConfig({ SMTP_HOST: "h", MAIL_FROM: "f" });
+    expect(plain).toMatchObject({ host: "h", port: 587, secure: false, from: "f" });
+    expect(plain).not.toHaveProperty("auth");
+  });
+
+  it("gives up within seconds, not minutes, on a dead mail server", () => {
+    expect(smtpConfig({ SMTP_HOST: "h", MAIL_FROM: "f" })).toMatchObject({ connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 15_000 });
   });
 });
 

@@ -35,6 +35,7 @@ export function MemberForm({
   trainers,
   cancelHref,
   submitLabel,
+  withLogin = false,
 }: {
   action: (prev: ActionResult, form: FormData) => Promise<ActionResult>;
   values: MemberFormValues;
@@ -43,6 +44,8 @@ export function MemberForm({
   trainers: Array<{ id: string; full_name: string }>;
   cancelHref: string;
   submitLabel: string;
+  /** Add member only: a portal password field that creates the login and emails it. */
+  withLogin?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, INITIAL_RESULT);
   const err = (k: string) => (!state.ok ? state.fieldErrors?.[k] : undefined);
@@ -64,6 +67,16 @@ export function MemberForm({
           <Field label="Email" htmlFor="email" error={err("email")}>
             <Input id="email" name="email" type="email" defaultValue={values.email ?? ""} {...a11y("email")} />
           </Field>
+          {withLogin ? (
+            <Field
+              label="Portal password"
+              htmlFor="portal_password"
+              error={err("portal_password")}
+              hint="Fill it to create a portal login and email it to the member. Leave empty to skip."
+            >
+              <Input id="portal_password" name="portal_password" type="password" autoComplete="new-password" minLength={8} maxLength={72} {...a11y("portal_password")} />
+            </Field>
+          ) : null}
           <Field label="Gender" htmlFor="gender" error={err("gender")} required>
             <Select id="gender" name="gender" defaultValue={values.gender} required {...a11y("gender")}>
               <option value="" disabled>

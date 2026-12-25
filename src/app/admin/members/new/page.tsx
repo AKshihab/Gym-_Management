@@ -27,6 +27,7 @@ async function NewMemberForm() {
       trainers={trainers}
       cancelHref="/admin/members"
       submitLabel="Add member"
+      withLogin
       values={{
         full_name: "",
         phone: "",

@@ -129,6 +129,9 @@ async function MemberDetail({ params, searchParams }: { params: Promise<{ id: st
       }
     >
       {sp.notice === "plan-failed" ? <Notice tone="warn">The member was saved, but the membership wasn&apos;t added. Assign it from Billing.</Notice> : null}
+      {sp.notice === "login-mailed" ? <Notice tone="success">Login created. The sign-in details were emailed to the member.</Notice> : null}
+      {sp.notice === "login-not-mailed" ? <Notice tone="warn">Login created, but the email wasn&apos;t sent (email isn&apos;t set up). Share the password with the member in person.</Notice> : null}
+      {sp.notice === "login-mail-failed" ? <Notice tone="warn">Login created, but the email couldn&apos;t be sent. Share the password with the member in person.</Notice> : null}
 
       <nav aria-label="Member sections" className="flex gap-1 overflow-x-auto border-b border-iron">
         {tabs.map((t) => (

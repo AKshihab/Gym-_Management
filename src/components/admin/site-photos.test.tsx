@@ -34,4 +34,14 @@ describe("HeroVideoPanel", () => {
     expect(await screen.findByText("Upload an MP4 or WebM video.")).toBeInTheDocument();
     expect(start).not.toHaveBeenCalled();
   });
+
+  it("uploads the file sitting in the input even when no change event was seen", async () => {
+    const start = vi.fn(async () => ({ ok: false as const, error: "stop here" }));
+    render(<HeroVideoPanel videoUrl={null} start={start} save={ok} remove={ok} />);
+    const input = screen.getByLabelText("Video file");
+    Object.defineProperty(input, "files", { value: [new File(["x"], "v.mp4", { type: "video/mp4" })] });
+    fireEvent.click(screen.getByRole("button", { name: "Upload video" }));
+    expect(await screen.findByText("stop here")).toBeInTheDocument();
+    expect(start).toHaveBeenCalledWith({ type: "video/mp4", size: 1 });
+  });
 });

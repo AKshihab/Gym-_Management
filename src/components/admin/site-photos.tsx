@@ -116,11 +116,14 @@ export function HeroVideoPanel({
 }) {
   const router = useRouter();
   const [inputKey, setInputKey] = useState(0);
-  const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
 
-  async function upload() {
+  // The file is read from the form when it is sent, not from a change event, so a file
+  // picked before the page finished loading still counts.
+  async function upload(form: HTMLFormElement) {
+    const input = form.elements.namedItem("video");
+    const file = input instanceof HTMLInputElement ? (input.files?.[0] ?? null) : null;
     if (!file) return setResult({ ok: false, text: "Choose a video to upload." });
     const problem = videoUploadError(file.type, file.size);
     if (problem) return setResult({ ok: false, text: problem });
@@ -134,7 +137,6 @@ export function HeroVideoPanel({
       const saved = await save(ticket.path);
       setResult(saved.ok ? { ok: true, text: saved.message ?? "" } : { ok: false, text: saved.error });
       if (saved.ok) {
-        setFile(null);
         setInputKey((k) => k + 1);
         router.refresh();
       }
@@ -154,7 +156,14 @@ export function HeroVideoPanel({
           <div className="grid aspect-video place-items-center px-4 text-center text-sm text-smoke">No video. The banner shows the photo.</div>
         )}
       </div>
-      <div className="grid content-start gap-3">
+      <form
+        className="grid content-start gap-3"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void upload(e.currentTarget);
+        }}
+      >
         <h3 id="hero-video-title" className="font-semibold text-chalk">Banner video</h3>
         <Field
           label="Video file"
@@ -164,18 +173,16 @@ export function HeroVideoPanel({
           <Input
             key={inputKey}
             id="hero-video-file"
+            name="video"
             type="file"
             accept="video/mp4,video/webm"
             disabled={busy}
-            onChange={(e) => {
-              setResult(null);
-              setFile(e.currentTarget.files?.[0] ?? null);
-            }}
+            onChange={() => setResult(null)}
             className="py-1.5 file:mr-3 file:border-0 file:bg-iron file:px-3 file:py-1 file:text-chalk"
           />
         </Field>
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" size="sm" disabled={busy} onClick={upload}>
+          <Button type="submit" size="sm" disabled={busy}>
             {busy ? "Uploading… keep this page open." : "Upload video"}
           </Button>
           {videoUrl ? (
@@ -185,7 +192,7 @@ export function HeroVideoPanel({
         {result ? (
           <p role={result.ok ? "status" : "alert"} className={cn("text-sm", result.ok ? "text-paid" : "text-red-bright")}>{result.text}</p>
         ) : null}
-      </div>
+      </form>
     </section>
   );
 }

@@ -54,12 +54,12 @@ export function ExerciseForm({ action, values, mode }: { action: (p: ActionResul
           <Field label="How to do it" htmlFor="ex-ins" error={err("instructions")}>
             <Textarea id="ex-ins" name="instructions" rows={4} defaultValue={v.instructions ?? ""} />
           </Field>
-          <Field label="Picture" htmlFor="ex-img" error={picker.error ?? err("image")} hint="JPG, PNG or WebP, up to 5 MB.">
+          <Field label="Picture" htmlFor="ex-img" error={picker.error ?? err("image")} hint="JPG, PNG or WebP. Big phone photos are made smaller automatically.">
             <Input id="ex-img" name="image" type="file" onChange={picker.onChange} accept="image/jpeg,image/png,image/webp" className="py-1.5 file:mr-3 file:border-0 file:bg-iron file:px-3 file:py-1 file:text-chalk" />
           </Field>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit" disabled={pending}>{pending ? "Saving…" : mode === "create" ? "Add exercise" : "Save exercise"}</Button>
+            <Button type="submit" disabled={pending || picker.busy}>{picker.busy ? "Making the photo smaller…" : pending ? "Saving…" : mode === "create" ? "Add exercise" : "Save exercise"}</Button>
           </div>
         </form>
       </Dialog>

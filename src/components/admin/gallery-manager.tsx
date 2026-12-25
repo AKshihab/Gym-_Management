@@ -24,7 +24,7 @@ export function GalleryUploadForm({ action }: { action: Action }) {
   return (
     <form ref={ref} action={formAction} {...keepValues(formAction)} className="grid gap-4 sm:grid-cols-[1fr_1fr_160px_auto] sm:items-end" noValidate>
       {!state.ok && !state.fieldErrors ? <div className="sm:col-span-4"><Notice tone="error">{state.error}</Notice></div> : null}
-      <Field label="Photo" htmlFor="gl-file" error={picker.error ?? err("image")} hint="JPG, PNG or WebP, up to 5 MB." required>
+      <Field label="Photo" htmlFor="gl-file" error={picker.error ?? err("image")} hint="JPG, PNG or WebP. Big phone photos are made smaller automatically." required>
         <Input id="gl-file" name="image" type="file" onChange={picker.onChange} accept="image/jpeg,image/png,image/webp" className="py-1.5 file:mr-3 file:border-0 file:bg-iron file:px-3 file:py-1 file:text-chalk" />
       </Field>
       <Field label="Caption" htmlFor="gl-caption" error={err("caption")}><Input id="gl-caption" name="caption" maxLength={120} /></Field>
@@ -34,7 +34,7 @@ export function GalleryUploadForm({ action }: { action: Action }) {
         </Select>
       </Field>
       <input type="hidden" name="is_published" value="on" />
-      <Button type="submit" disabled={pending}>{pending ? "Uploading…" : "Add photo"}</Button>
+      <Button type="submit" disabled={pending || picker.busy}>{picker.busy ? "Making the photo smaller…" : pending ? "Uploading…" : "Add photo"}</Button>
       {state.ok && state.message ? <p role="status" className="text-sm text-paid sm:col-span-4">{state.message}</p> : null}
     </form>
   );

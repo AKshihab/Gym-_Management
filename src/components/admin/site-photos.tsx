@@ -80,8 +80,8 @@ export function SitePhotoCard({
           <Field label="Description (optional)" htmlFor={`${id}-alt`} error={err("alt")} hint="A few words about the photo, for blind visitors and Google.">
             <Input id={`${id}-alt`} name="alt" maxLength={160} defaultValue={current.replaced ? current.alt : ""} />
           </Field>
-          <Button type="submit" size="sm" disabled={pending}>
-            {pending ? "Uploading…" : preview || !current.replaced ? "Upload photo" : "Save description"}
+          <Button type="submit" size="sm" disabled={pending || picker.busy}>
+            {picker.busy ? "Making the photo smaller…" : pending ? "Uploading…" : preview || !current.replaced ? "Upload photo" : "Save description"}
           </Button>
           {!state.ok && !state.fieldErrors?.image ? (
             <p role="alert" className="text-sm text-red-bright">{state.error}</p>

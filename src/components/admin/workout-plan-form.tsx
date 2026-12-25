@@ -36,13 +36,13 @@ export function WorkoutPlanForm({ action, values, submitLabel }: { action: (p: A
           Show on the website&apos;s Programs page
         </label>
         <Field label="One-line summary" htmlFor="wp-summary" error={err("summary")} className="sm:col-span-2"><Input id="wp-summary" name="summary" maxLength={300} defaultValue={v.summary ?? ""} /></Field>
-        <Field label={v.image_url ? "Replace picture" : "Picture"} htmlFor="wp-img" error={picker.error ?? err("image")} hint="JPG, PNG or WebP, up to 5 MB." className="sm:col-span-2">
+        <Field label={v.image_url ? "Replace picture" : "Picture"} htmlFor="wp-img" error={picker.error ?? err("image")} hint="JPG, PNG or WebP. Big phone photos are made smaller automatically." className="sm:col-span-2">
           <Input id="wp-img" name="image" type="file" onChange={picker.onChange} accept="image/jpeg,image/png,image/webp" className="py-1.5 file:mr-3 file:border-0 file:bg-iron file:px-3 file:py-1 file:text-chalk" />
         </Field>
       </fieldset>
       <div className="flex items-center justify-end gap-3 sm:col-span-2">
         {state.ok && state.message ? <span role="status" className="text-sm text-paid">{state.message}</span> : null}
-        <Button type="submit" disabled={pending}>{pending ? "Saving…" : submitLabel}</Button>
+        <Button type="submit" disabled={pending || picker.busy}>{picker.busy ? "Making the photo smaller…" : pending ? "Saving…" : submitLabel}</Button>
       </div>
     </form>
   );

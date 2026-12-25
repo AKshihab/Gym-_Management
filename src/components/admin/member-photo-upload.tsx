@@ -15,13 +15,13 @@ export function MemberPhotoUpload({ action, hasPhoto }: { action: (prev: ActionR
     <form ref={formRef} action={formAction} className="flex flex-col gap-1.5">
       <label className={buttonVariants({ variant: "outline", size: "sm", className: "cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-chalk" })}>
         <Camera aria-hidden />
-        {pending ? "Uploading…" : hasPhoto ? "Change photo" : "Add photo"}
+        {picker.busy ? "Making the photo smaller…" : pending ? "Uploading…" : hasPhoto ? "Change photo" : "Add photo"}
         <input
           type="file"
           name="photo"
           accept="image/jpeg,image/png,image/webp"
           className="sr-only"
-          disabled={pending}
+          disabled={pending || picker.busy}
           onChange={picker.onChange}
         />
       </label>

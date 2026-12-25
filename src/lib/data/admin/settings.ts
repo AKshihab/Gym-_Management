@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
+import type { SiteMediaRow } from "@/content/site-slots";
 
 type T = Database["public"]["Tables"];
 export type SettingsRow = T["site_settings"]["Row"];
@@ -41,4 +42,10 @@ export async function unhandledMessageCount(): Promise<number> {
   const { count, error } = await supabase.from("contact_messages").select("id", { count: "exact", head: true }).is("handled_at", null);
   if (error) throw new Error(`Could not count messages: ${error.message}`);
   return count ?? 0;
+}
+
+/** The photo spots an admin has replaced (fresh, for the Site photos tab). */
+export async function listSiteMedia(): Promise<SiteMediaRow[]> {
+  const supabase = await createClient();
+  return check("site photos", await supabase.from("site_media").select("slot, image_url, alt, video_url")) ?? [];
 }

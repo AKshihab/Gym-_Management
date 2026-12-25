@@ -4,13 +4,15 @@ import { AdminPage } from "@/components/admin/admin-page";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { GalleryItemForm, GalleryUploadForm } from "@/components/admin/gallery-manager";
 import { MessagesInbox } from "@/components/admin/messages-inbox";
+import { HeroVideoPanel, SitePhotoCard } from "@/components/admin/site-photos";
 import { ContactSettingsForm, GeneralSettingsForm, JoiningFeeForm } from "@/components/admin/settings-forms";
 import { TestimonialForm } from "@/components/admin/testimonial-form";
 import { Badge } from "@/components/ui/badge";
 import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { EmptyState, PanelSkeleton } from "@/components/ui/states";
 import { requireRole } from "@/lib/auth/session";
-import { getAdminSettings, listGalleryAdmin, listMessages, listTestimonialsAdmin, unhandledMessageCount } from "@/lib/data/admin/settings";
+import { SITE_SLOTS, type SiteSlot } from "@/content/site-slots";
+import { getAdminSettings, listGalleryAdmin, listMessages, listSiteMedia, listTestimonialsAdmin, unhandledMessageCount } from "@/lib/data/admin/settings";
 import { formatBDT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { GALLERY_CATEGORY_LABEL } from "@/lib/validation/schemas";
@@ -24,9 +26,11 @@ import {
   updateGalleryImage,
   uploadGalleryImage,
 } from "./actions";
+import { removeHeroVideo, resetSitePhoto, saveHeroVideo, saveSitePhoto, startHeroVideoUpload } from "./media-actions";
 
 const TABS = [
   { key: "text", label: "Website text" },
+  { key: "photos", label: "Site photos" },
   { key: "contact", label: "Contact & social" },
   { key: "fees", label: "Fees" },
   { key: "testimonials", label: "Testimonials" },
@@ -65,7 +69,7 @@ async function Settings({ searchParams }: { searchParams: Promise<Record<string,
           </Link>
         ))}
       </nav>
-      {tab === "messages" ? <Messages show={sp.show === "all" ? "all" : "open"} /> : tab === "testimonials" ? <Testimonials /> : tab === "gallery" ? <Gallery /> : <SettingsTab tab={tab} />}
+      {tab === "messages" ? <Messages show={sp.show === "all" ? "all" : "open"} /> : tab === "photos" ? <SitePhotos /> : tab === "testimonials" ? <Testimonials /> : tab === "gallery" ? <Gallery /> : <SettingsTab tab={tab} />}
     </>
   );
 }
@@ -128,6 +132,38 @@ async function Testimonials() {
         </ul>
       )}
     </Panel>
+  );
+}
+
+async function SitePhotos() {
+  const rows = new Map((await listSiteMedia()).map((r) => [r.slot, r]));
+  const card = (slot: SiteSlot) => {
+    const row = rows.get(slot.key);
+    const replaced = Boolean(row?.image_url);
+    return (
+      <SitePhotoCard
+        key={slot.key}
+        slot={slot}
+        current={{ src: row?.image_url ?? slot.fallback.src, alt: replaced ? (row?.alt ?? "") : slot.fallback.alt, replaced }}
+        save={saveSitePhoto.bind(null, slot.key)}
+        reset={resetSitePhoto.bind(null, slot.key)}
+      />
+    );
+  };
+  return (
+    <>
+      {(["home", "pages"] as const).map((group) => (
+        <Panel key={group}>
+          <PanelHeader title={group === "home" ? "Home page" : "Other pages"} description="Change any photo on the website. Pick a photo, check the preview, then upload." />
+          <PanelBody className="grid gap-6">
+            {group === "home" ? (
+              <HeroVideoPanel videoUrl={rows.get("hero")?.video_url ?? null} start={startHeroVideoUpload} save={saveHeroVideo} remove={removeHeroVideo} />
+            ) : null}
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{SITE_SLOTS.filter((s) => s.group === group).map(card)}</div>
+          </PanelBody>
+        </Panel>
+      ))}
+    </>
   );
 }
 

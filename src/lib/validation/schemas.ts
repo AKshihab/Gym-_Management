@@ -311,6 +311,9 @@ export const GALLERY_CATEGORY_LABEL: Record<(typeof GALLERY_CATEGORIES)[number],
   members: "Members",
 };
 
+/** The description an admin may give a replaced website photo; empty means none. */
+export const sitePhotoSchema = z.object({ alt: optionalText(160) });
+
 export const galleryImageSchema = z.object({
   caption: optionalText(120),
   category: z.enum(GALLERY_CATEGORIES, { error: "Choose a category." }),

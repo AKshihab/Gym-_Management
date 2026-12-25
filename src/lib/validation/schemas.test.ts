@@ -6,6 +6,7 @@ import {
   incomeSchema,
   memberSchema,
   normalizePhone,
+  parseNewMemberLogin,
   paymentSchema,
   planSchema,
 } from "./schemas";
@@ -140,5 +141,25 @@ describe("contactSchema", () => {
     expect(
       contactSchema.safeParse({ name: "Karim", email: "karim@example.com", message: "Do you have a women's slot?" }).success,
     ).toBe(true);
+  });
+});
+
+describe("parseNewMemberLogin", () => {
+  it("returns no login when the password is empty", () => {
+    expect(parseNewMemberLogin({ email: "a@b.com", password: "" })).toEqual({ ok: true, login: null });
+    expect(parseNewMemberLogin({ email: null, password: null })).toEqual({ ok: true, login: null });
+  });
+
+  it("needs an email when a password is given", () => {
+    expect(parseNewMemberLogin({ email: "", password: "Secret#123" })).toEqual({ ok: false, fieldErrors: { email: "Add an email to create a login." } });
+  });
+
+  it("keeps the password rule of 8 to 72 characters", () => {
+    expect(parseNewMemberLogin({ email: "a@b.com", password: "short" })).toEqual({ ok: false, fieldErrors: { password: "Use at least 8 characters." } });
+    expect(parseNewMemberLogin({ email: "a@b.com", password: "x".repeat(73) })).toEqual({ ok: false, fieldErrors: { password: "Keep it under 72 characters." } });
+  });
+
+  it("lower-cases the email", () => {
+    expect(parseNewMemberLogin({ email: " Rahim@Mail.COM ", password: "Secret#123" })).toEqual({ ok: true, login: { email: "rahim@mail.com", password: "Secret#123" } });
   });
 });

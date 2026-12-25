@@ -131,6 +131,22 @@ export const memberSchema = z.object({
 });
 export type MemberInput = z.infer<typeof memberSchema>;
 
+/** A member's portal login: the same rule for the Add member form and the Create login dialog. */
+export const memberLoginSchema = z.object({
+  email: z.preprocess((v) => (typeof v === "string" ? v.trim() : v), z.email({ error: "Enter a valid email address." })).transform((v) => v.toLowerCase()),
+  password: z.string().min(8, { error: "Use at least 8 characters." }).max(72, { error: "Keep it under 72 characters." }),
+});
+
+type NewMemberLogin = { ok: true; login: { email: string; password: string } | null } | { ok: false; fieldErrors: Record<string, string> };
+
+/** Add member: a filled password means "create a portal login"; an empty one means no login. */
+export function parseNewMemberLogin(input: { email: string | null; password: string | null }): NewMemberLogin {
+  if (!input.password) return { ok: true, login: null };
+  if (!input.email?.trim()) return { ok: false, fieldErrors: { email: "Add an email to create a login." } };
+  const parsed = memberLoginSchema.safeParse(input);
+  return parsed.success ? { ok: true, login: parsed.data } : { ok: false, fieldErrors: fieldErrors(parsed.error) };
+}
+
 /** The few fields members may change themselves in the portal. */
 export const memberSelfUpdateSchema = z.object({
   phone,

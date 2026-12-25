@@ -10,7 +10,7 @@ import { MEMBER_PHOTO_BUCKET } from "@/lib/data/member-photo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { validateImageUpload } from "@/lib/uploads";
-import { assignMembershipSchema, memberSchema } from "@/lib/validation/schemas";
+import { assignMembershipSchema, memberLoginSchema, memberSchema } from "@/lib/validation/schemas";
 
 const CHECK_FIELDS = "Check the highlighted fields.";
 const uuid = z.uuid();
@@ -213,16 +213,11 @@ export async function assignMembership(memberId: string, _prev: ActionResult, fo
   return { ok: true, message: `${data?.plan_name ?? "Membership"} added until ${data?.end_date ?? "the end date"}.` };
 }
 
-const loginSchema = z.object({
-  email: z.email({ error: "Enter a valid email address." }).transform((v) => v.toLowerCase()),
-  password: z.string().min(8, { error: "Use at least 8 characters." }).max(72, { error: "Keep it under 72 characters." }),
-});
-
 export async function createMemberLogin(memberId: string, _prev: ActionResult, form: FormData): Promise<ActionResult> {
   const session = await requireActionRole(["admin"]);
   if (!session) return { ok: false, error: FORBIDDEN };
 
-  const parsed = loginSchema.safeParse({ email: form.get("email"), password: form.get("password") });
+  const parsed = memberLoginSchema.safeParse({ email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return { ok: false, error: CHECK_FIELDS, fieldErrors: fieldErrors(parsed.error.issues) };
 
   const supabase = await createClient();
@@ -260,7 +255,7 @@ export async function resetMemberPassword(memberId: string, _prev: ActionResult,
   const session = await requireActionRole(["admin"]);
   if (!session) return { ok: false, error: FORBIDDEN };
 
-  const parsed = loginSchema.shape.password.safeParse(form.get("password"));
+  const parsed = memberLoginSchema.shape.password.safeParse(form.get("password"));
   if (!parsed.success) return { ok: false, error: CHECK_FIELDS, fieldErrors: { password: parsed.error.issues[0]?.message ?? "Use at least 8 characters." } };
 
   const supabase = await createClient();

@@ -81,3 +81,26 @@ describe("members", () => {
     expect(still).toHaveLength(1);
   });
 });
+
+describe("blood group", () => {
+  it("stores a blood group and shows it in member_overview", async () => {
+    const member = await newMember({ blood_group: "AB-" });
+    const { data, error } = await admin.from("member_overview").select("blood_group").eq("id", member.id).single();
+    expect(error).toBeNull();
+    expect(data!.blood_group).toBe("AB-");
+  });
+
+  it("rejects a blood group outside the eight groups", async () => {
+    const { error } = await serviceClient()
+      .from("members")
+      .insert({ full_name: "Bad Group", phone: "01712345678", gender: "male", blood_group: "Z+" });
+    expect(error?.code).toBe("23514");
+  });
+
+  it("a member cannot change their own blood group", async () => {
+    const member = await signedIn(DEMO.member.email, DEMO.member.password);
+    const { data: own } = await serviceClient().from("members").select("id").eq("member_code", "NFG-0001").single();
+    const { error } = await member.from("members").update({ blood_group: "O+" }).eq("id", own!.id);
+    expect(error?.message).toBe("You can only change your contact details.");
+  });
+});

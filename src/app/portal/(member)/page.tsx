@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { MemberQr } from "@/components/admin/member-qr";
 import { DuesCard } from "@/components/portal/dues-card";
+import { MemberIdLine } from "@/components/portal/member-id-line";
 import { MembershipCard } from "@/components/portal/membership-card";
 import { NotificationsList } from "@/components/portal/notifications-list";
 import { Panel } from "@/components/ui/panel";
@@ -31,7 +32,7 @@ async function Home() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="heading text-3xl sm:text-4xl">Hi, {d.member.full_name.split(" ")[0]}</h1>
-        <p className="mt-1 text-smoke">Member ID {d.member.member_code}</p>
+        <MemberIdLine code={d.member.member_code} bloodGroup={d.member.blood_group} />
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">

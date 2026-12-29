@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { NAV } from "@/content/site";
 import { cn } from "@/lib/utils";
+import { AccountLink } from "./account-link";
 import { BrandMark } from "./brand-mark";
 import { ctaVariants } from "./cta";
 import { isActivePath } from "./nav-links";
@@ -78,9 +79,7 @@ export function MobileNav() {
             <Link href="/contact" onClick={close} className={ctaVariants()}>
               Join Now
             </Link>
-            <Link href="/portal/login" onClick={close} className={ctaVariants({ variant: "outline" })}>
-              Member login
-            </Link>
+            <AccountLink onClick={close} className={ctaVariants({ variant: "outline" })} />
           </div>
         </div>
       </dialog>

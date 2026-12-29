@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { HEADER_NAV } from "@/content/site";
+import { AccountLink } from "./account-link";
 import { BrandMark } from "./brand-mark";
 import { ctaVariants } from "./cta";
 import { MobileNav } from "./mobile-nav";
@@ -18,9 +19,7 @@ export function SiteHeader() {
           <NavLinks items={HEADER_NAV} className="flex items-center gap-7 text-sm font-semibold text-ash" />
         </nav>
         <div className="flex items-center gap-2 lg:gap-5">
-          <Link href="/portal/login" className="hidden text-sm font-bold text-ash transition-colors hover:text-chalk lg:inline">
-            Member login
-          </Link>
+          <AccountLink className="hidden text-sm font-bold text-ash transition-colors hover:text-chalk lg:inline" />
           <Link href="/contact" className={ctaVariants({ size: "sm", className: "hidden sm:inline-flex" })}>
             Join Now
             <ArrowUpRight aria-hidden />

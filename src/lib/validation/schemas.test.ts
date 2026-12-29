@@ -163,3 +163,25 @@ describe("parseNewMemberLogin", () => {
     expect(parseNewMemberLogin({ email: " Rahim@Mail.COM ", password: "Secret#123" })).toEqual({ ok: true, login: { email: "rahim@mail.com", password: "Secret#123" } });
   });
 });
+
+describe("memberSchema blood group", () => {
+  it("keeps a chosen blood group", () => {
+    const r = memberSchema.safeParse({ ...validMember, blood_group: "O+" });
+    expect(r.success && r.data.blood_group).toBe("O+");
+  });
+
+  it("treats an empty or missing blood group as not known", () => {
+    const empty = memberSchema.safeParse({ ...validMember, blood_group: "" });
+    expect(empty.success && empty.data.blood_group).toBeNull();
+    const missing = memberSchema.safeParse(validMember);
+    expect(missing.success && missing.data.blood_group).toBeNull();
+  });
+
+  it("rejects anything outside the eight groups", () => {
+    for (const bad of ["Z+", "ab+"]) {
+      const r = memberSchema.safeParse({ ...validMember, blood_group: bad });
+      expect(r.success).toBe(false);
+      if (!r.success) expect(fieldErrors(r.error).blood_group).toBe("Choose a blood group.");
+    }
+  });
+});

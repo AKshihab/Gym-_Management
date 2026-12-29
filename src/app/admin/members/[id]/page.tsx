@@ -187,6 +187,7 @@ async function OverviewTab({ id, photo }: { id: string; photo: string | null }) 
             <Detail label="Email">{m.email}</Detail>
             <Detail label="Gender">{m.gender ? m.gender[0].toUpperCase() + m.gender.slice(1) : null}</Detail>
             <Detail label="Age">{m.age}</Detail>
+            <Detail label="Blood group">{m.blood_group}</Detail>
             <Detail label="Joined">{formatDate(m.joining_date)}</Detail>
             <Detail label="Trainer">{m.trainer_name}</Detail>
             <Detail label="Address">{m.address}</Detail>

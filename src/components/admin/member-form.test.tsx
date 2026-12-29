@@ -5,7 +5,7 @@ import { MemberForm, type MemberFormValues } from "./member-form";
 const noop = async () => ({ ok: true as const });
 const blank: MemberFormValues = {
   full_name: "", phone: "", email: null, gender: "", age: null, address: null, joining_date: "2026-12-25",
-  monthly_fee: 0, emergency_contact_name: null, emergency_contact_phone: null, status: "active", notes: null, trainer_id: null,
+  monthly_fee: 0, emergency_contact_name: null, emergency_contact_phone: null, status: "active", notes: null, trainer_id: null, blood_group: null,
 };
 
 describe("MemberForm portal password", () => {
@@ -23,5 +23,18 @@ describe("MemberForm portal password", () => {
   it("has no password field when editing", () => {
     render(<MemberForm action={noop} trainers={[]} cancelHref="/x" submitLabel="Save" values={blank} />);
     expect(screen.queryByLabelText("Portal password")).toBeNull();
+  });
+});
+
+describe("MemberForm blood group", () => {
+  it("lets the admin pick a blood group, Not known by default", () => {
+    const { unmount } = render(<MemberForm action={noop} trainers={[]} cancelHref="/x" submitLabel="Save" values={blank} />);
+    const select = screen.getByLabelText("Blood group") as HTMLSelectElement;
+    expect(select).toHaveAttribute("name", "blood_group");
+    expect(select.value).toBe("");
+    expect(Array.from(select.options).map((o) => o.text)).toEqual(["Not known", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]);
+    unmount();
+    render(<MemberForm action={noop} trainers={[]} cancelHref="/x" submitLabel="Save" values={{ ...blank, blood_group: "B+" }} />);
+    expect((screen.getByLabelText("Blood group") as HTMLSelectElement).value).toBe("B+");
   });
 });

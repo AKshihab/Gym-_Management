@@ -34,6 +34,7 @@ async function NewMemberForm() {
         email: null,
         gender: "",
         age: null,
+        blood_group: null,
         address: null,
         joining_date: todayInDhaka(),
         monthly_fee: 0,

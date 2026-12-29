@@ -67,6 +67,7 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
 
 export const GENDERS = ["male", "female", "other"] as const;
 export const MEMBER_STATUSES = ["active", "inactive", "suspended"] as const;
+export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
 export const PAYMENT_METHODS = ["cash", "bkash", "nagad", "bank_transfer"] as const;
 export const PLAN_DURATIONS = [1, 3, 6, 12] as const;
 export const EXPENSE_CATEGORIES = ["equipment", "electricity", "rent", "staff_salary", "maintenance", "other"] as const;
@@ -122,6 +123,7 @@ export const memberSchema = z.object({
     emptyToNull,
     z.coerce.number().int({ error: "Age must be a whole number." }).min(10, { error: "Age must be at least 10." }).max(100, { error: "Age must be 100 or less." }).nullable().default(null),
   ),
+  blood_group: z.preprocess(emptyToNull, z.enum(BLOOD_GROUPS, { error: "Choose a blood group." }).nullable().default(null)),
   address: optionalText(300),
   joining_date: isoDate,
   monthly_fee: money("monthly fee"),

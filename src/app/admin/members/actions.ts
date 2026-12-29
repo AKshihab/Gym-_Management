@@ -26,6 +26,7 @@ function memberFields(form: FormData) {
     email: form.get("email"),
     gender: form.get("gender"),
     age: form.get("age"),
+    blood_group: form.get("blood_group"),
     address: form.get("address"),
     joining_date: form.get("joining_date"),
     monthly_fee: form.get("monthly_fee"),

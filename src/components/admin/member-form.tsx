@@ -9,6 +9,7 @@ import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { Notice } from "@/components/ui/states";
 import { formatBDT } from "@/lib/format";
 import { keepValues } from "@/components/ui/keep-values";
+import { BLOOD_GROUPS } from "@/lib/validation/schemas";
 
 export type MemberFormValues = {
   full_name: string;
@@ -16,6 +17,7 @@ export type MemberFormValues = {
   email: string | null;
   gender: string;
   age: number | null;
+  blood_group: string | null;
   address: string | null;
   joining_date: string;
   monthly_fee: number;
@@ -89,6 +91,16 @@ export function MemberForm({
           </Field>
           <Field label="Age" htmlFor="age" error={err("age")}>
             <Input id="age" name="age" type="number" min={10} max={100} defaultValue={values.age ?? ""} {...a11y("age")} />
+          </Field>
+          <Field label="Blood group" htmlFor="blood_group" error={err("blood_group")}>
+            <Select id="blood_group" name="blood_group" defaultValue={values.blood_group ?? ""} {...a11y("blood_group")}>
+              <option value="">Not known</option>
+              {BLOOD_GROUPS.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
+            </Select>
           </Field>
           <Field label="Address" htmlFor="address" error={err("address")} className="sm:col-span-2">
             <Textarea id="address" name="address" rows={2} className="min-h-16" defaultValue={values.address ?? ""} {...a11y("address")} />

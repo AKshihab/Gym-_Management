@@ -35,6 +35,7 @@ async function EditForm({ params }: { params: Promise<{ id: string }> }) {
         email: m.email,
         gender: m.gender ?? "",
         age: m.age,
+        blood_group: m.blood_group,
         address: m.address,
         joining_date: m.joining_date ?? "",
         monthly_fee: Number(m.monthly_fee ?? 0),

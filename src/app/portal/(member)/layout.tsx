@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/(auth)/actions";
 import { PortalNav } from "@/components/portal/portal-nav";
+import { WebsiteLink } from "@/components/portal/website-link";
 import { Notice, PanelSkeleton } from "@/components/ui/states";
 import { requireRole } from "@/lib/auth/session";
 
@@ -31,6 +32,7 @@ async function Who() {
   return (
     <div className="flex items-center gap-3">
       <span className="hidden max-w-48 truncate text-sm text-ash sm:inline">{session.fullName}</span>
+      <WebsiteLink />
       <form action={signOut}>
         <button type="submit" className="h-9 rounded-xs border border-steel px-3 text-sm font-semibold text-ash hover:border-smoke hover:text-chalk">Log out</button>
       </form>

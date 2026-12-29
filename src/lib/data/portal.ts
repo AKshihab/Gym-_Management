@@ -18,7 +18,7 @@ import type { Database } from "@/lib/supabase/database.types";
 type T = Database["public"]["Tables"];
 export type PortalMember = Pick<
   T["members"]["Row"],
-  "id" | "member_code" | "full_name" | "phone" | "email" | "address" | "emergency_contact_name" | "emergency_contact_phone" | "photo_path" | "joining_date" | "status"
+  "id" | "member_code" | "full_name" | "phone" | "email" | "address" | "emergency_contact_name" | "emergency_contact_phone" | "photo_path" | "joining_date" | "status" | "blood_group"
 > & { photoUrl: string | null };
 export type PortalMembership = { id: string; plan_name: string; start_date: string; end_date: string };
 export type PortalVisit = { id: string; visit_date: string; check_in_at: string; check_out_at: string | null; auto_closed: boolean };
@@ -53,7 +53,7 @@ function check<D>(what: string, r: { data: D | null; error: { message: string } 
   return r.data as D;
 }
 
-const MEMBER_COLUMNS = "id, member_code, full_name, phone, email, address, emergency_contact_name, emergency_contact_phone, photo_path, joining_date, status";
+const MEMBER_COLUMNS = "id, member_code, full_name, phone, email, address, emergency_contact_name, emergency_contact_phone, photo_path, joining_date, status, blood_group";
 
 export async function portalMember(memberId: string): Promise<PortalMember> {
   const supabase = await createClient();

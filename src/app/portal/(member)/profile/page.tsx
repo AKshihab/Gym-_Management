@@ -33,7 +33,10 @@ async function Profile() {
         <div className="flex-1">
           <p className="text-xl font-bold text-chalk">{m.full_name}</p>
           <p className="text-sm text-smoke">{m.member_code}, member since {formatDate(m.joining_date)}</p>
-          <p className="mt-1 text-xs text-smoke">To change your name, ask the front desk.</p>
+          <p className="text-sm text-smoke">
+            Blood group: <span className="font-semibold text-chalk">{m.blood_group ?? "Not set"}</span>
+          </p>
+          <p className="mt-1 text-xs text-smoke">To change your name or blood group, ask the front desk.</p>
         </div>
         <PhotoForm action={uploadMyPhoto} hasPhoto={Boolean(m.photo_path)} />
       </Panel>

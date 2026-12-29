@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/(auth)/actions";
+import { PortalBrand } from "@/components/portal/portal-brand";
 import { PortalNav } from "@/components/portal/portal-nav";
 import { WebsiteLink } from "@/components/portal/website-link";
 import { Notice, PanelSkeleton } from "@/components/ui/states";
@@ -11,7 +11,7 @@ export default function PortalLayout({ children }: LayoutProps<"/portal">) {
     <div className="min-h-dvh bg-ink pb-20 sm:pb-0">
       <header className="border-b border-iron bg-coal">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href="/portal" className="heading text-xl text-chalk">Natural Fitness</Link>
+          <PortalBrand />
           <Suspense fallback={null}>
             <Who />
           </Suspense>
